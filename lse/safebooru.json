@@ -1,0 +1,109 @@
+{
+  "label": "Kasuga",
+  "tag": "kasuga_(kasuga39)",
+  "category": 1,
+  "deprecated": false,
+  "query": "https://safebooru.donmai.us/posts?tags=kasuga_%28kasuga39%29",
+  "checked_utc": "2026-12-24",
+  "posts": [
+    {
+      "post_id": 174733,
+      "url": "https://safebooru.donmai.us/posts/174733",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "64a76d72b4eeb26de3148f9c5a1b315a",
+      "sha256": "415def43bec647cb06db7ea04dbcaf8f409af72b620530ff6612f53d5444e716"
+    },
+    {
+      "post_id": 204634,
+      "url": "https://safebooru.donmai.us/posts/204634",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "aa92bfa741ff6db12c239c008895b25a",
+      "sha256": "be2a89e5b60908f307ce2b732de9a08da91b6bb533bb9324e76590b71015bcdd"
+    },
+    {
+      "post_id": 2669751,
+      "url": "https://safebooru.donmai.us/posts/2669751",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "6447f564ec3c5827d4a96ccdb518e0e8",
+      "sha256": "a5369fb8ff26fb07d6afd6cfda1d25659296e8d4a036f4baf8333413456cf21e"
+    },
+    {
+      "post_id": 2669757,
+      "url": "https://safebooru.donmai.us/posts/2669757",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "ba11e5a9bf4fdf1fa360d8c7bf16f0a0",
+      "sha256": "fad42511f052110c531445c9ea1a5922082c276436ade7a4b881de5580024768"
+    },
+    {
+      "post_id": 3057576,
+      "url": "https://safebooru.donmai.us/posts/3057576",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "6145971e135b33e1fa2155730db2839b",
+      "sha256": "d74d5f893ad432401ae4d1d68ed0e009f47a01ebffdcbb165cd0ddb6c53575a0"
+    },
+    {
+      "post_id": 4396044,
+      "url": "https://safebooru.donmai.us/posts/4396044",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "dbeafd6e522b1e0fc765aecedba969a4",
+      "sha256": "e1517f1156472c17ac97a1dfe47fe0723198609536696708f22ba4db6b2ceab4"
+    },
+    {
+      "post_id": 6723545,
+      "url": "https://safebooru.donmai.us/posts/6723545",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "ff77e4fbd5da29b6a993cde203e572b7",
+      "sha256": "d8b03dfde9aad88d6186bde6752d459e1ffa7f1a9d5022c95fb355ecd77e6e40"
+    },
+    {
+      "post_id": 6985272,
+      "url": "https://safebooru.donmai.us/posts/6985272",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "74818201b8b8ebc007460868319076c5",
+      "sha256": "dad1d10792b29062f375adb9529cbe4b4da8db26904a2073c92523a5f23972e4"
+    },
+    {
+      "post_id": 6986902,
+      "url": "https://safebooru.donmai.us/posts/6986902",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "ee02c6816f6f15dc321c58833e8788a5",
+      "sha256": "c6b5885a650c9eb01d8d2aa8f5a3f9fb118ebd6e25b2908eca9cde5fb47edc5b"
+    },
+    {
+      "post_id": 6987772,
+      "url": "https://safebooru.donmai.us/posts/6987772",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "8240e000f4858ab603138caa12755a78",
+      "sha256": "c6bc0317f18ed25c534fcccab6773612a4d35677aa9440bd13410036681bfaa4"
+    },
+    {
+      "post_id": 8103738,
+      "url": "https://safebooru.donmai.us/posts/8103738",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "94f22064005336224a790bd448b10eb3",
+      "sha256": "29cd4cf499b9266a64ea116eeeedd34094930fc8705119c44bee65e95d965494"
+    },
+    {
+      "post_id": 9944351,
+      "url": "https://safebooru.donmai.us/posts/9944351",
+      "rating": "g",
+      "status": "active",
+      "original_md5": "9c7d4efd27245f52d52adb68bc5e0e28",
+      "sha256": "275c758cf9f04399daf4c53ce9efdcae9df2be4155ee6b1f12b99d4c3d1fc769"
+    }
+  ],
+  "artist_id": 7400,
+  "artist_url": "https://safebooru.donmai.us/artists/7400",
+  "tag_id": 1433142
+}

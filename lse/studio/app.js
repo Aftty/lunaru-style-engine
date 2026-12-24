@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id)
-const { model, pictures, samples, cma } = JSON.parse($("payload").textContent)
+const { model, pictures, samples, cma, safe } = JSON.parse($("payload").textContent)
 const names = {
   "Katsukawa Shunshō": "가쓰카와 슌쇼",
   "Katsushika Hokusai": "가쓰시카 호쿠사이",
@@ -52,14 +52,15 @@ let current = null,
   list = "works",
   timer,
   revision = 0
-const domain = model.domain === "synthetic" ? "합성 패턴" : cma ? "역사 목판화" : "등록 작품"
+const domain = model?.domain === "synthetic" ? "합성 패턴" : cma ? "역사 목판화" : "등록 작품"
 $("about").textContent =
   "Lunaru Style Engine 2.0 · 개발판" + (cma ? "　/　The Cleveland Museum of Art · CC0" : "")
-$("warning").textContent =
-  domain +
-  " " +
-  model.labels.length +
-  "개 라벨과 비교한 실험 결과입니다. 후보 점수는 순위를 정하는 값이며 저작자 확인에 사용할 수 없습니다."
+if (!safe)
+  $("warning").textContent =
+    domain +
+    " " +
+    model.labels.length +
+    "개 라벨과 비교한 실험 결과입니다. 후보 점수는 순위를 정하는 값이며 저작자 확인에 사용할 수 없습니다."
 function notify(text) {
   clearTimeout(timer)
   $("toast").textContent = text
@@ -71,14 +72,15 @@ async function copy(text) {
     await navigator.clipboard.writeText(text)
     notify("복사했습니다.")
   } catch {
-    window.prompt("색상 코드를 복사하세요.", text)
+    window.prompt("아래 내용을 복사하세요.", text)
   }
 }
 function showTab(id) {
   tab = id
+  if (safe) $("intro").hidden = !!current || id === "ranking"
   for (const b of document.querySelectorAll("[data-tab]")) {
     b.setAttribute("aria-pressed", b.dataset.tab === id)
-    $(b.dataset.tab).hidden = !current || b.dataset.tab !== id
+    $(b.dataset.tab).hidden = (!current && !(safe && id === "ranking")) || b.dataset.tab !== id
   }
 }
 function showProfile(v) {
@@ -127,6 +129,7 @@ function showProfile(v) {
   $("hints").replaceChildren(...v.mood_hints.map((label) => el("span", labels[label])))
 }
 function showRanks(r) {
+  if (safe) return safeRanks(r)
   $("status").textContent = r.reason ? "판단 보류" : "후보 순위"
   $("reason").textContent =
     {
@@ -146,7 +149,7 @@ function showRanks(r) {
 }
 function related(id) {
   list = id
-  if (!current) return
+  if (!current || safe) return
   document.querySelector(".related").hidden = false
   for (const b of document.querySelectorAll("[data-list]"))
     b.setAttribute("aria-pressed", b.dataset.list === id)
@@ -208,8 +211,7 @@ function render(data) {
   $("full").removeAttribute("src")
   $("comparison").hidden = true
   $("pairIntro").hidden = false
-  for (const [i, b] of [...$("samples").children].entries())
-    b.setAttribute("aria-pressed", data.index === i)
+  for (const [i, b] of [...$("samples").children].entries()) b.setAttribute("aria-pressed", data.index === i)
   showProfile(v)
   showRanks(data.result)
   showTab(tab === "pair" ? "profile" : tab)
@@ -303,19 +305,24 @@ async function openPicture(item, pair = false) {
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.drawImage(im, 0, 0)
     im.close?.()
-    const f = extract(ctx.getImageData(0, 0, canvas.width, canvas.height))
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const f = extract(pixels)
     canvas.width = canvas.height = 0
     const data = {
       name,
       image,
       index,
       credit,
-      vector: item.vector || encode(model, f.raw),
+      vector: safe ? unitDescriptor(f.raw) : item.vector || encode(model, f.raw),
       thumbnail: !!item.vector,
-      result: predict(model, f, id),
+      result: safe ? safeResult(f.visual, id) : predict(model, f, id),
     }
     if (pair && current) compare(data)
-    else render(data)
+    else {
+      if (safe && data.result.reason === "model_required") data.tensor = prepareKaloscope(pixels)
+      render(data)
+      if (safe) runSafe(data)
+    }
   } catch (error) {
     if (seq !== revision) return
     $("error").textContent = error instanceof DOMException ? "이미지를 읽을 수 없습니다." : error.message

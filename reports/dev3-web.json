@@ -1,0 +1,23 @@
+{
+  "chromium": "156.0.8078.79",
+  "requests": [],
+  "errors": [],
+  "exact": 12,
+  "cpu_diffs": {
+    "1948.306.jpg": 4.5899583558939305e-7,
+    "9944351.png": 0.0000018210208746483048
+  },
+  "session_ms": 2948,
+  "printReason": "no_clear_match",
+  "warm_image_ms": 2857,
+  "status": "ranked",
+  "reason": null,
+  "top": {
+    "tag": "kasuga_(kasuga39)",
+    "tag_id": 1433142,
+    "url": "https://safebooru.donmai.us/posts?tags=kasuga_%28kasuga39%29+rating%3Ag",
+    "class_id": 14315,
+    "rank": 1,
+    "score": 0.06784517096536762
+  }
+}

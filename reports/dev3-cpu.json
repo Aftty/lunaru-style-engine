@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0.dev3",
+  "model_sha256": "b50ab39b8986a2da9c4070226fb7f1009a34896ddf3c316156a84c64b0433219",
+  "mapping_sha256": "45aa78dacd9751de1c7a7293237845072c093dc915b72f1d4b5597ea2ff92cd4",
+  "snapshot_sha256": "4d61951737572f9418b6c0621f2ec4df256b52a00e5df32c21ba7f3296b886cb",
+  "tags": 39984,
+  "classes": 39261,
+  "matched_classes": 30661,
+  "min_score": 0.05,
+  "kasuga": {
+    "exact_posts": 12,
+    "model_top1": 9,
+    "model_top5": 10,
+    "presented_correct": 8,
+    "presented_wrong": 3,
+    "held": 1
+  },
+  "print_controls": {
+    "unverified_top_tag": 3,
+    "no_clear_match": 19,
+    "ranked": 12
+  },
+  "model_load_s": 3.307621523000307,
+  "images": 46,
+  "reference": {
+    "9944351.png": {
+      "class_id": 14315,
+      "score": 0.06784699198624226
+    },
+    "1948.306.jpg": {
+      "class_id": 38137,
+      "score": 0.03650365796624381
+    }
+  },
+  "p50_ms": 318.0913950000104,
+  "p95_ms": 428.3723417499914,
+  "peak_process_mib": 1538.9765625
+}

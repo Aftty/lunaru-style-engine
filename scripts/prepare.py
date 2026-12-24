@@ -1,15 +1,17 @@
 """Import a reviewed CSV next to its images. Never grant rights automatically."""
 
+import argparse
 import csv
 import json
-import sys
 from pathlib import Path
 
 from lse.data import FIELDS, Corpus, require_rights, resolve
 from lse.images import read_image
+from lse.safebooru import registry
 
 
-def prepare(ledger):
+def prepare(ledger, tags=None):
+    index = registry(tags) if tags else None
     root = ledger.resolve().parent
     rows = []
     with ledger.open(encoding="utf-8-sig", newline="") as stream:
@@ -21,9 +23,15 @@ def prepare(ledger):
                     raise ValueError("invalid train_only column")
                 row["train_only"] = raw["train_only"] == "true"
             require_rights(row)
+            if index:
+                if row["label"] not in index["tags"]:
+                    raise ValueError("expected exact Safebooru artist tag in label")
+                row["tag_id"] = index["tags"][row["label"]]
             read_image(resolve(root, row["file"]), row["sha256"])
             rows.append(row)
     doc = {"domain": "artist", "images": rows}
+    if index:
+        doc["artist_tags"] = {k: index[k] for k in ("source", "checked_utc")}
     manifest = root / "manifest.json"
     with manifest.open("x", encoding="utf-8") as out:
         json.dump(doc, out, ensure_ascii=False, indent=2)
@@ -45,4 +53,12 @@ def prepare(ledger):
 
 
 if __name__ == "__main__":
-    print(json.dumps(prepare(Path(sys.argv[1])), indent=2))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("ledger", type=Path)
+    cli.add_argument(
+        "--safebooru-tags",
+        type=Path,
+        help="require exact Safebooru artist labels in this reviewed CSV",
+    )
+    args = cli.parse_args()
+    print(json.dumps(prepare(args.ledger, args.safebooru_tags), indent=2))

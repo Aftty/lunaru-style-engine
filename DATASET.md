@@ -1,5 +1,15 @@
 # 데이터 준비와 권리 확인
 
+## 2.0.0.dev3 작가 태그 기준
+
+신규 일러스트 원장은 [Safebooru](https://safebooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count) 작가 태그의 철자·괄호·밑줄을 그대로 `label`에 기록합니다. 아래 명령은 검토된 CSV의 모든 라벨을 작가 태그 목록과 대조합니다. 일치하지 않으면 원장을 생성하지 않습니다. 통과하면 각 행에 `tag_id`, 최상위 `artist_tags`에 출처와 확인일을 기록합니다.
+
+```bash
+python scripts/prepare.py private/batch/approved.csv --safebooru-tags data/safe.json
+```
+
+등록된 작가 태그나 일반 등급 표시만으로 이미지의 학습 권리를 인정하지 않습니다. `training_allowed`, 라이선스 증빙 및 이미지 해시 검사는 그대로 수행합니다. 이번 작업은 새 이미지 학습 없이 [검토한 12점](docs/DANBOORU.md)을 Safebooru에서 다시 대조하고, 외부 사전학습 모델의 별도 추론을 검사했습니다. 이전 판화 원장의 작가 표기와 권리 기록은 유지합니다. 태그 ID·작가 프로필 ID·모델 클래스 ID의 차이는 [검증 보고서](reports/DEV3.md)에 정리했습니다.
+
 ## 2.0.0.dev2 추가 자료
 
 - [판화 68점](docs/cma-extra.json)은 아래 미술관 기준을 통과한 학습 전용 보충 자료입니다. 히로시게 15점, 하루노부 2점, 슌쇼 4점, 호쿠사이 12점, 우타마로 35점입니다. 연작명과 기존 검증·테스트 목록을 대조해 도카이도 53차, 에도 명소 백경, 주신구라 등 해당 평가 연작의 후보를 제외했습니다. 기존 자료와 함께 중복 검사를 수행했습니다.

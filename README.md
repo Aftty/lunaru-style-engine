@@ -1,19 +1,17 @@
 # Lunaru Style Engine · 2.0 개발판
 
-이미지의 대표 색상과 선화, 밝기 분포를 측정하고 등록한 자료에서 유사한 작품과 작가를 찾습니다. **스튜디오 HTML 한 파일**에 분석 코드와 학습 결과가 들어갑니다. 파일을 브라우저에서 열면 인터넷이나 외부 API 없이 사용할 수 있습니다.
+**2.0.0.dev3**의 일러스트 분석은 [Safebooru 작가 태그](https://safebooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count)를 기준으로 합니다. 태그를 검색·복사하고 원본 게시물을 대조하거나 연구용 [Kaloscope 2.0](https://huggingface.co/DraconicDragon/Kaloscope-onnx)으로 후보를 추정할 수 있습니다. 분석 과정에서 그림이나 파일 해시를 외부로 보내지 않습니다.
 
-**2.0.0.dev2**에서 클리블랜드 미술관 CC0 판화 학습 수를 55점에서 123점으로 늘렸습니다. 같은 6명의 테스트 판화 26점에서 보류 전 1순위 정답은 13점에서 19점으로 늘었습니다. 보류를 적용하면 11점 정답, 6점 오답, 9점 보류입니다. 미등록 작가 8점 중 4점에 잘못된 후보가 표시됐습니다. 후보 점수와 유사도는 작가나 권리자를 확정하는 근거로 쓸 수 없습니다.
+[실측 보고서](reports/DEV3.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
 
-[단부루 연결 일러스트 12점](docs/DANBOORU.md)은 원작자 Kasuga의 CC BY-SA 3.0 자료입니다. 별도 7명 실험에 사용했습니다. 현대 작가가 한 명뿐이므로 현대 작가 사이의 분류 정확도는 알 수 없습니다.
+## 일러스트 스튜디오 사용법
 
-[검증 보고서](reports/DEV2.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
+1. 새 HTML을 브라우저에서 열면 **작가 후보** 탭의 태그 검색과 원본 대조를 바로 쓸 수 있습니다. 파일 미리보기에서 작동하지 않으면 파일을 저장한 뒤 브라우저로 여세요. 검색 결과의 태그를 누르면 일반 등급(`rating:g`) 검색으로 이동합니다.
+2. **이미지 열기**에서 JPEG·PNG·WebP를 선택합니다. 등록 원본 12점과 파일이 같으면 **원본 일치**와 게시물 링크가 표시됩니다. 색감과 선화, 두 이미지 비교에는 작가 분류 모델이 필요 없습니다.
+3. 다른 그림은 [ONNX 모델](https://huggingface.co/DraconicDragon/Kaloscope-onnx/resolve/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0/kaloscope_2-0.onnx?download=true)을 받은 뒤 **모델 선택**에서 파일을 엽니다. 브라우저에서 734 MB 모델의 해시를 검증한 뒤 로컬 WASM으로 실행합니다. 메모리 여유가 있는 PC를 권장합니다. 탭을 닫으면 모델을 다시 선택해야 합니다.
+4. **AI 추정**에서는 후보 수와 최소 점수를 조절할 수 있습니다. 원래 모델의 1위 태그가 목록에 없으면 보류합니다. 중간 순위가 비면 그 순위의 태그가 필터에서 제외된 것입니다. **결과 저장**으로 JSON을 내려받습니다.
 
-## 스튜디오 사용법
-
-1. 제공받거나 아래에서 생성한 HTML을 JavaScript가 허용된 브라우저에서 엽니다. 문서 미리보기에서 실행이 제한되면 파일을 저장한 뒤 브라우저로 여세요.
-2. **이미지 열기**를 선택하거나 정적 JPEG, PNG, WebP를 끌어 놓습니다. 24 MiB, 2천만 픽셀까지 처리합니다. 예시는 작은 그림을 눌러 바꿀 수 있습니다.
-3. **그림체 분석**에서 색상 코드를 복사하고, 채도·명도·대비와 윤곽 밀도를 확인합니다. **이미지 비교**에서 두 번째 그림을 열거나 하단의 유사 작품을 누르면 코사인 유사도와 항목별 차이를 볼 수 있습니다.
-4. **작가 후보**는 모델이 보류할 수 있습니다. **유사 작가**는 작가별 평균 특징과 가까운 순서로 표시합니다. **결과 저장**은 현재 분석을 JSON으로 내려받습니다. 사용자가 연 이미지 파일은 JSON에 포함하지 않습니다.
+현재 스냅샷에서 검색 가능한 작가 태그는 39,984개이고 모델과 이름이 일치한 태그는 30,661개입니다. 등록 태그 수는 분류 정확도를 의미하지 않습니다. 후보 순위와 점수로 원작자를 확정할 수 없습니다. 외부 가중치는 별도로 제공되며 공개 모델 카드의 연구·교육용 안내와 [라이선스 검토](docs/REFERENCES.md)를 확인하세요.
 
 ## 설치와 재현
 
@@ -27,7 +25,23 @@ python -m pip install -c requirements-tested.txt -e '.[test,export,transfer]'
 python -m pytest -q
 ```
 
-### 판화 갤러리와 스튜디오 만들기
+### Safebooru 스튜디오 만들기
+
+아래 명령은 Safebooru 태그 메타데이터, 공개 모델 파일과 브라우저 런타임을 받습니다. Git에 모델, 전체 태그 목록, 분석 이미지가 저장되지 않도록 `data/`와 `runs/`를 사용합니다. 40페이지 갱신에는 시간이 걸리고 실행일에 따라 태그 수가 달라집니다. `--pin`으로 필요한 작가 태그를 개별 확인할 수 있습니다.
+
+```bash
+python scripts/safe_tags.py data/safe.json --pages 40 --pin utagawa_hiroshige
+python scripts/fetch_kaloscope.py data/kaloscope --with-model
+npm --prefix web ci --ignore-scripts
+python scripts/safe_studio.py data/safe.json data/kaloscope/mapping.csv runs/safe.studio.html
+lse safebooru data/safe.json illustration.png --models data/kaloscope --limit 5 --min-score 0.05
+```
+
+`--with-model`을 생략하면 매핑표만 받습니다. CLI에서 `--models`를 생략하면 원본 일치가 없을 때 `model_required`로 보류합니다. HTML은 매핑표만 있어도 빌드할 수 있습니다. 학습용 작가 라벨 검증은 [데이터 규약](DATASET.md)을 따릅니다.
+
+### 기존 판화 갤러리와 스튜디오 만들기
+
+기존 6인 판화와 7인 혼합 실험은 별도 명령으로 유지합니다. 이 분류기의 결과는 위 Safebooru 후보에 합치지 않습니다. [dev2 검증 보고서](reports/DEV2.md)에서 이전 실험과 한계를 확인할 수 있습니다.
 
 첫 명령만 미술관 서버에서 [기본 원장](docs/cma-cc0.json)과 [학습 전용 원장](docs/cma-extra.json)의 JPEG 187장을 받아 해시를 확인합니다. 이미 받은 파일이 있다면 `python scripts/cma.py data/prints data/cache --extended`처럼 캐시 디렉터리를 지정할 수 있습니다. 예제 HTML과 가중치, 원본은 Git에 넣지 않습니다.
 
