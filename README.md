@@ -1,21 +1,23 @@
-# Lunaru Style Engine · 2.0 개발판
+# Lunaru Vision 3 · Style Engine
 
-**2.0.0.dev4**는 [Danbooru 작가 태그](https://danbooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count)와 활성 별칭으로 작가 후보를 정리합니다. 태그를 검색·복사하고 원본 게시물을 대조하거나 연구용 [Kaloscope 2.0](https://huggingface.co/DraconicDragon/Kaloscope-onnx)으로 후보를 추정할 수 있습니다. 분석 과정에서 그림이나 파일 해시를 외부로 보내지 않습니다.
+**v3.0.0-alpha.1**은 이미지 분석, 작가 후보, 작품 유사도와 프롬프트 편집을 기기 안에서 실행합니다. 자체 모델의 학습 범위는 미술관 작가 50명입니다. 현대 일러스트에는 별도로 선택한 Kaloscope 2.0 모델과 Danbooru 태그를 사용합니다.
 
-[실측 보고서](reports/DEV4.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
+[릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/v3.0.0-alpha.1) · [검증 보고서](reports/V3.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
 
-## 일러스트 스튜디오 사용법
+## 바로 사용하기
 
-1. [Danbooru 개발판](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)에서 `Lunaru-Danbooru-dev4.zip`을 내려받고 압축을 푸세요. 안의 HTML을 브라우저에서 열면 **작가 후보** 탭의 태그 검색과 원본 대조를 바로 쓸 수 있습니다. 파일 미리보기에서 작동하지 않으면 파일을 저장한 뒤 브라우저로 여세요. 검색 결과의 태그를 누르면 일반 등급(`rating:g`) 검색으로 이동합니다.
-2. **이미지 열기**에서 JPEG·PNG·WebP를 선택합니다. 등록 원본 12점과 파일이 같으면 **원본 일치**와 게시물 링크가 표시됩니다. 색감과 선화, 두 이미지 비교에는 작가 분류 모델이 필요 없습니다.
-3. 다른 그림은 [GitHub 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)의 **Assets**에서 `kaloscope.onnx`를 내려받은 뒤 **모델 선택**에서 엽니다. 스튜디오는 이 파일 하나로 작동합니다. 734 MB 모델의 해시를 검증한 뒤 브라우저에서 로컬 WASM으로 실행합니다. 메모리 여유가 있는 PC를 권장합니다. 탭을 닫으면 모델을 다시 선택해야 합니다.
-4. **AI 추정**에서는 후보 수와 최소 점수를 조절할 수 있습니다. 중앙부와 전체 그림을 분석해 별칭을 합산합니다. 1위가 미확인 태그이거나 학습한 판화 표본과 매우 유사하면 보류합니다. 중간 순위가 비면 그 순위의 태그가 필터에서 제외된 것입니다. **결과 저장**으로 JSON을 내려받습니다.
+1. [Lunaru-Vision-3.zip](https://github.com/Aftty/lunaru-style-engine/releases/download/v3.0.0-alpha.1/Lunaru-Vision-3.zip)을 풀어 **Lunaru-Vision-3.html**을 최신 Chromium 브라우저에서 엽니다. **이미지 열기**에서 JPEG·PNG·WebP 한 장을 선택하세요. 애니메이션은 제외하며 파일은 24 MiB, 해상도는 2천만 화소까지 지원합니다. 첫 실행에 네트워크나 유료 API가 필요 없습니다.
+2. **그림체 분석**에서 색감, 명도, 대비, 선과 채색 지표를 확인합니다. 네 영역을 한눈에 비교하거나 3×3 격자의 한 칸을 선택하세요. **이미지 비교**에는 기본 시각 특징과 자체 모델의 코사인 유사도를 함께 표시합니다.
+3. **작가 후보**에서 내장 모델은 미술관 소장품과 비교합니다. **현대 일러스트**에는 [fp16.onnx](https://github.com/Aftty/lunaru-style-engine/releases/download/v3.0.0-alpha.1/fp16.onnx) 또는 [int8.onnx](https://github.com/Aftty/lunaru-style-engine/releases/download/v3.0.0-alpha.1/int8.onnx) 한 파일을 내려받아 **모델 선택**에서 여세요. 순위 보존에는 FP16(368 MB), 저장 공간과 메모리가 부족하면 INT8(186 MB)을 권장합니다. 실행에는 더 큰 메모리가 필요합니다. 두 파일 모두 외부 가중치의 저장 형식을 바꾼 연구·교육용 변환본입니다.
+4. 설정에서 **모델을 저장해 자동으로 열기**를 체크한 다음 모델을 선택하면 검증에 성공한 파일을 브라우저에 저장합니다. 저장본 삭제는 기기 캐시를 지웁니다. 파일 위치, 브라우저, 시크릿 모드나 저장 공간에 따라 영구 저장이 제한될 수 있습니다. WebGPU를 지원하지 않거나 초기화·실행에 실패하면 WASM을 사용합니다. WebAssembly SIMD, Web Crypto와 gzip DecompressionStream을 지원하는 최신 브라우저가 필요합니다.
+5. **프롬프트**에서 측정한 그림체 태그를 고르고 작가 태그를 최대 6개까지 직접 조합합니다. PixAI·NovelAI 형식과 가중치를 확인한 뒤 복사할 수 있습니다. 기기에 직접 저장한 조합은 최대 30건이며 파일명, 특징 벡터, 태그, 입력한 문구를 포함합니다. 원본 이미지는 저장하지 않습니다. **기록 삭제**로 지울 수 있습니다. **결과 저장**은 JSON을 내보냅니다.
+6. [Lunaru 개발판 연결](integration/README.md)은 별도 로컬 사본에서 작품 이미지를 전달하고 확인을 거쳐 프롬프트 초안을 교체합니다. 공개 사이트는 변경하지 않았습니다.
 
-작가 태그 89,978개와 별칭 7,121개를 검색할 수 있습니다. Kaloscope의 39,261개 출력 중 39,061개를 서로 다른 작가 태그 39,027개로 연결했습니다. 등록 태그 수는 분류 정확도를 의미하지 않습니다. 후보 순위와 점수로 원작자를 확정할 수 없습니다. 외부 가중치는 별도로 제공되며 공개 모델 카드의 연구·교육용 안내와 [라이선스 검토](docs/REFERENCES.md)를 확인하세요.
+작가 태그 검색 89,978개와 활성 별칭 7,121개 중 일부만 실제 모델 출력에 연결됩니다. Kaloscope의 출력 39,261개 중 39,061개가 서로 다른 공식 작가 태그 39,027개에 대응합니다. 원본 일치는 해시로 확인한 게시물 12점에 한정합니다. 미등록 작가를 잘못 추천할 수 있어 중앙과 전체 그림의 1순위가 일치할 때만 표시하는 설정도 제공합니다. 점수는 후보 순위용입니다. 원작자·저작권·혼합 비율을 확정하지 않습니다. 링크를 직접 누르면 해당 외부 사이트가 열립니다.
 
 ## 설치와 재현
 
-개발 브랜치는 `v2.0-development`입니다. Linux x86-64, Python 3.12, CPU 환경에서 확인했습니다. 아래 명령은 저장소 루트의 새 경로를 가정합니다. 기존 파일을 덮어쓰지 않습니다.
+개발 브랜치는 `v3.0-development`입니다. Linux x86-64, Python 3.12, CPU 환경에서 확인했습니다. 아래 명령은 저장소 루트의 새 경로를 가정합니다. 기존 파일을 덮어쓰지 않습니다.
 
 ```bash
 python3.12 -m venv .venv
@@ -25,18 +27,45 @@ python -m pip install -c requirements-tested.txt -e '.[test,export,transfer]'
 python -m pytest -q
 ```
 
-### Danbooru 모드
+### 자체 모델과 로컬 API
 
-[개발판 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)의 `danbooru.json`을 `data/`에, [기존 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)의 `kaloscope.onnx`와 `mapping.csv`를 `data/kaloscope/`에 둡니다. 이미 받은 기초 모델은 다시 받을 필요가 없습니다.
+릴리스의 `vision.json` 하나를 `data/`에 저장합니다. ONNX, 작가 라벨, 참조 작품 정보와 미등록 비교 자료를 포함합니다. 별도 `vision.onnx`는 추론 그래프만 필요한 경우에 사용하세요. 공개 배포물은 `SHA256SUMS`와 대조하세요.
 
 ```bash
-lse danbooru data/danbooru.json illustration.png --models data/kaloscope --limit 5 --min-score 0.05
-npm --prefix web ci --ignore-scripts
-python scripts/safe_studio.py --danbooru data/danbooru.json data/kaloscope/mapping.csv runs/dan.studio.html
-python scripts/export_artist.py data/danbooru.json data/kaloscope/mapping.csv runs/artist-head.onnx
+python scripts/vision.py infer data/vision.json illustration.png
+python scripts/local_api.py data/vision.json --port 8765
+# 다른 터미널에서 실행
+curl --data-binary @illustration.png -H 'Content-Type: image/png' http://127.0.0.1:8765/v3/analyze
 ```
 
-스튜디오에는 작가 태그와 판화 판별기가 들어 있습니다. 별도 `artist-head.onnx`는 모델 출력을 처리하는 개발자용 파일입니다. 스튜디오의 **모델 선택**에는 `kaloscope.onnx`를 넣으세요. 태그 갱신과 판화 판별기 학습은 [재현 절차](reports/DEV4.md)를 따릅니다.
+API는 단일 사용자용으로 127.0.0.1에서만 실행합니다. 파일 경로나 URL 대신 이미지 본문을 보내세요. 브라우저 Origin이 있는 요청은 거절합니다. 포트를 외부에 노출하지 마세요. 브라우저 스튜디오에는 이 서버가 필요 없습니다.
+
+### 자체 학습 및 후보 검색
+
+서로 다른 승인 원장을 사용합니다. 처음 두 명령은 미술관 자료를 다운로드합니다. 개인 자료의 출처와 권리는 [데이터 규약](DATASET.md)을 따릅니다. 보류용 비교 자료를 붙이지 않아도 학습 결과를 사용할 수 있습니다.
+
+```bash
+python scripts/v3data.py data/v3
+python scripts/cma.py data/extended --extended
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 python scripts/vision.py train data/v3/manifest.json runs/core --epochs 32
+python scripts/guard.py runs/core/vision.json data/v3/manifest.json data/extended/manifest.json runs/vision.json
+python scripts/vision.py enrol runs/vision.json data/v3/manifest.json runs/profiles.json
+python scripts/vision.py search runs/vision.json runs/profiles.json illustration.png
+```
+
+등록은 검증된 원장의 학습 분할만 사용합니다. 검색은 작가별 평균 특징과의 유사도를 출력합니다. 분류기 라벨이나 보류 정책은 변경하지 않습니다. [검증 명령과 결과](reports/V3.md)를 참조하세요.
+
+### Danbooru와 웹 빌드
+
+릴리스의 `danbooru.json`, `vision.json`을 `data/`에 둡니다. `mapping.csv`와 FP16 또는 INT8 중 선택한 한 파일을 `data/kaloscope/`에 두고 모델 파일명을 `kaloscope.onnx`로 바꿉니다. [기존 FP32](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)도 지원합니다.
+
+```bash
+lse danbooru data/danbooru.json illustration.png --models data/kaloscope --limit 5 --min-score 0.05 --agreement-only
+npm --prefix web ci --ignore-scripts
+python scripts/safe_studio.py --danbooru data/danbooru.json data/kaloscope/mapping.csv runs/v3/Lunaru-Vision-3.html --vision data/vision.json
+```
+
+태그와 판화 판별기 갱신은 [dev4 절차](reports/DEV4.md), 가중치 변환은 [경량화 기록](reports/COMPACT.md)을 따릅니다. 일반 태그와 캐릭터 후보를 원하는 경우에 한해 [WD 자동 태깅 CLI](reports/TAGGER.md)를 사용할 수 있습니다. 이 외부 모델은 별도 다운로드입니다.
 
 ### 이전 Safebooru 스튜디오 만들기
 

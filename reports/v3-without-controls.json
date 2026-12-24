@@ -1,0 +1,37 @@
+{
+  "sha256": "30dbd1bd5162eb89de4ce12cd65d6accd0f8738c1d6e9946e0198762cce76912",
+  "control_sha256": null,
+  "test": {
+    "known": 181,
+    "shown": 41,
+    "correct": 37,
+    "unknown": 85,
+    "unknown_held": 85
+  },
+  "nearest_works_same_artist_at_1_5": [
+    79,
+    115
+  ],
+  "p50_p95_analyze_ms": [
+    29.788279999593215,
+    45.07876099978603
+  ],
+  "extra_cc0_test": {
+    "known": {
+      "n": 26,
+      "false_accepts": 9
+    },
+    "unknown_test": {
+      "n": 8,
+      "false_accepts": 0
+    }
+  },
+  "kasuga": {
+    "n": 12,
+    "false_accepts": 0
+  },
+  "tyson": {
+    "n": 17,
+    "false_accepts": 0
+  }
+}

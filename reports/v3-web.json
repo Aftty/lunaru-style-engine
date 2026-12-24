@@ -1,0 +1,28 @@
+{
+  "chromium": "156.0.8078.79",
+  "requests": [],
+  "errors": [],
+  "exact": 12,
+  "cpu_diffs": {
+    "1948.306.jpg": 1.1296630256230067e-8,
+    "9944351.png": 0.000002164275203359045
+  },
+  "session_ms": 5672,
+  "printReason": "print_reference",
+  "warm_image_ms": 4813,
+  "runtime": {
+    "provider": "wasm",
+    "precision": "fp16",
+    "fallback": false
+  },
+  "status": "ranked",
+  "reason": null,
+  "top": {
+    "tag": "kasuga_(kasuga39)",
+    "tag_id": 1433142,
+    "url": "https://danbooru.donmai.us/posts?tags=kasuga_%28kasuga39%29+rating%3Ag",
+    "class_id": 14315,
+    "score": 0.21871962833673364,
+    "rank": 1
+  }
+}

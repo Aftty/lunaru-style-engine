@@ -1,58 +1,96 @@
-// Runs on one local WASM thread. Only a pinned model is accepted.
-let session
-self.onmessage = async ({ data }) => {
+// Probe in this worker: the main thread can expose different WebGPU capabilities.
+let adapter, session, Tensor
+async function probe() {
+  if (!navigator.gpu || typeof DecompressionStream !== "function") return false
   try {
-    if (data.file) {
-      const buffer = await data.file.arrayBuffer()
-      const digest = await crypto.subtle.digest("SHA-256", buffer)
-      const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("")
-      if (hex !== data.hash) throw Error("모델 해시가 일치하지 않습니다.")
-      const ort = await import(data.moduleUrl)
-      ort.env.wasm.numThreads = 1
-      // A module loaded from a blob cannot resolve a relative WASM filename.
-      const url = URL.createObjectURL(new Blob([data.binary], { type: "application/wasm" }))
-      ort.env.wasm.wasmPaths = { wasm: url }
-      session = await ort.InferenceSession.create(new Uint8Array(buffer), {
-        executionProviders: ["wasm"],
-        graphOptimizationLevel: "basic",
-        enableCpuMemArena: false,
-        enableMemPattern: false,
-      })
-      URL.revokeObjectURL(url)
-      if (session.inputNames.length !== 1 || session.outputNames.length !== 1)
-        throw Error("모델 구조를 확인하세요.")
-      self.Tensor = ort.Tensor
-      self.postMessage({ ready: true })
-      return
-    }
-    async function predict(pixels) {
-      const tensor = new self.Tensor("float32", pixels, [1, 3, 448, 448])
-      const outputs = await session.run({ [session.inputNames[0]]: tensor })
-      const result = outputs[session.outputNames[0]]
-      if (
-        result.dims.length !== 2 ||
-        result.dims[0] !== 1 ||
-        result.dims[1] !== 39261 ||
-        !result.data.every(Number.isFinite)
-      )
-        throw Error("모델 출력이 올바르지 않습니다.")
-      return result.data.slice()
-    }
-    function softmax(logits) {
-      const peak = logits.reduce((a, b) => Math.max(a, b), -Infinity)
-      const values = Float64Array.from(logits, (x) => Math.exp(x - peak))
-      const sum = values.reduce((a, b) => a + b, 0)
-      return values.map((v) => v / sum)
-    }
-    let scores = await predict(data.pixels)
-    if (data.fullPixels) {
-      // Run the two frames sequentially to keep the peak allocation low.
-      const center = softmax(scores)
-      const full = softmax(await predict(data.fullPixels))
-      scores = center.map((p, i) => Math.log(Math.max(Number.MIN_VALUE, (p + full[i]) / 2)))
-    }
-    self.postMessage({ scores, serial: data.serial }, [scores.buffer])
-  } catch (err) {
-    self.postMessage({ error: String(err.message || err).slice(0, 180) })
+    adapter = await navigator.gpu.requestAdapter()
+    // The FP32 head alone can require a contiguous 321,626,112-byte storage binding.
+    const limits = adapter?.limits
+    return (
+      !!limits &&
+      !adapter.info?.isFallbackAdapter &&
+      Math.min(limits.maxStorageBufferBindingSize, limits.maxBufferSize) >= 321626112
+    )
+  } catch {
+    return false
   }
+}
+async function setup(data) {
+  const buffer = await data.file.arrayBuffer()
+  const digest = await crypto.subtle.digest("SHA-256", buffer)
+  const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("")
+  if (hex !== data.hash) {
+    self.postMessage({ error: "모델 해시가 일치하지 않습니다.", invalid: true })
+    return
+  }
+  const ort = await import(data.moduleUrl)
+  ort.env.wasm.numThreads = 1
+  let blob = new Blob([data.binary], { type: "application/wasm" })
+  if (data.gpu) ort.env.webgpu.adapter = adapter
+  if (data.compressed) {
+    const stream = blob.stream().pipeThrough(new DecompressionStream("gzip"))
+    blob = await new Response(stream, { headers: { "Content-Type": "application/wasm" } }).blob()
+  }
+  const url = URL.createObjectURL(blob)
+  ort.env.wasm.wasmPaths = { wasm: url }
+  try {
+    session = await ort.InferenceSession.create(new Uint8Array(buffer), {
+      executionProviders: data.gpu ? ["webgpu", "wasm"] : ["wasm"],
+      graphOptimizationLevel: "basic",
+      enableCpuMemArena: false,
+      enableMemPattern: false,
+    })
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+  if (session.inputNames.length !== 1 || session.outputNames.length !== 1)
+    throw Error("모델 구조를 확인하세요.")
+  Tensor = ort.Tensor
+  self.postMessage({ ready: true })
+}
+
+async function predict(pixels) {
+  const tensor = new Tensor("float32", pixels, [1, 3, 448, 448])
+  const outputs = await session.run({ [session.inputNames[0]]: tensor })
+  const result = outputs[session.outputNames[0]]
+  try {
+    if (
+      result.dims.length !== 2 ||
+      result.dims[0] !== 1 ||
+      result.dims[1] !== 39261 ||
+      !result.data.every(Number.isFinite)
+    )
+      throw Error("모델 출력이 올바르지 않습니다.")
+    return result.data.slice()
+  } finally {
+    result.dispose()
+    tensor.dispose()
+  }
+}
+function softmax(logits) {
+  const peak = logits.reduce((a, b) => Math.max(a, b), -Infinity)
+  const values = Float64Array.from(logits, (x) => Math.exp(x - peak))
+  const sum = values.reduce((a, b) => a + b, 0)
+  return values.map((v) => v / sum)
+}
+
+async function handle(data) {
+  if (data.probe) return self.postMessage({ gpu: await probe() })
+  if (data.file) return setup(data)
+  const center = await predict(data.pixels)
+  if (!data.fullPixels) return self.postMessage({ scores: center, serial: data.serial }, [center.buffer])
+  const full = await predict(data.fullPixels)
+  const first = softmax(center),
+    second = softmax(full)
+  const scores = first.map((p, i) => Math.log(Math.max(Number.MIN_VALUE, (p + second[i]) / 2)))
+  self.postMessage({ scores, center, full, serial: data.serial }, [scores.buffer, center.buffer, full.buffer])
+}
+// Rapid file changes must not run two sessions' worth of tensors concurrently.
+let queue = Promise.resolve()
+self.onmessage = ({ data }) => {
+  queue = queue
+    .then(() => handle(data))
+    .catch((error) => {
+      self.postMessage({ error: String(error.message || error).slice(0, 180) })
+    })
 }

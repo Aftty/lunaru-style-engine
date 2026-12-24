@@ -76,7 +76,9 @@ def resolve_ranks(rows, tags):
     ]
 
 
-def analyze(image: Path, index, models=None, limit=5, min_score=0.05):
+def analyze(
+    image: Path, index, models=None, limit=5, min_score=0.05, *, agreement_only=False
+):
     if type(limit) is not int or not 1 <= limit <= 25 or not 0 <= min_score <= 1:
         raise ValueError("invalid limit or score cutoff")
     rgb, digest = read_image(image)
@@ -127,6 +129,27 @@ def analyze(image: Path, index, models=None, limit=5, min_score=0.05):
                 artist.project(logits, len(model.labels)), limit, min_score
             )
             choices = [{**candidate(r["tag"], tags, artist.HOST), **r} for r in rows]
+            if choices:
+                per_view = {}
+                for i, key in enumerate(("center", "full")):
+                    _, first = head.rank(
+                        artist.project(logits[[i, i]], len(model.labels)), 1, 0
+                    )
+                    if agreement_only and (
+                        not first or first[0]["tag"] != choices[0]["tag"]
+                    ):
+                        reason, choices = "view_disagreement", []
+                        break
+                    per_view[key] = (
+                        {**candidate(first[0]["tag"], tags, artist.HOST), **first[0]}
+                        if first and first[0]["score"] >= min_score
+                        else None
+                    )
+                if choices:
+                    result["view_candidates"] = per_view
+        result["agreement_only"] = agreement_only
+        if hasattr(model, "storage"):
+            result["runtime"] = {"precision": model.storage, "provider": "cpu"}
     else:
         ranked = model.rank(rgb, limit, min_score)
         reason, choices = resolve_ranks(ranked, tags)

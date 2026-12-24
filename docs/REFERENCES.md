@@ -1,5 +1,9 @@
 # 참고 프로젝트 분석 및 저작권 검토
 
+## v3 반영 내역
+
+[Lunaru 개발판 24d21af와 연결](../integration/README.md)하여 실제 작품과 프롬프트 이동을 확인했습니다. [CC0 자료](v3data.md)로 직접 학습했습니다. [외부 모델의 FP16·INT8 수정](../reports/COMPACT.md)과 [WD 태거의 출처](../reports/TAGGER.md)를 따로 기록합니다. Kaloscope 3.0-preview와 DINOv3 코드는 배포하지 않습니다. Kaloscope 2.0 변환본, CSV와 자체 모델의 출처·형식·수정 내용을 릴리스에 고지하고 Apache-2.0 전문, 원본 카드, ONNX Runtime Web 라이선스 및 고지를 포함합니다. 브라우저 실행에 사용한 추가 파일은 같은 ONNX Runtime Web 1.23.2의 WebGPU 번들과 JSEP WASM입니다. 아래 버전별 설명은 해당 버전 시점의 구현입니다.
+
 ## dev4에서 추가한 자료
 
 [Danbooru 태그](https://danbooru.donmai.us/tags)와 [별칭](https://danbooru.donmai.us/tag_aliases)의 공개 API에서 이름, ID, 카테고리, 사용 상태, 게시물 수와 별칭 관계를 대조했습니다. [요청 기록](danbooru-sources.json)에 URL 및 응답 해시를 남겼습니다. [이용약관](https://danbooru.donmai.us/terms_of_service)의 API 호출 제한을 고려해 순차 요청했습니다. 내려받은 응답이나 게시물 이미지를 배포하지 않습니다. 개발판에는 태그 식별과 매핑에 쓰이는 필드만 포함합니다. 태그 사용이 작품의 저작권이나 학습 권리까지 주지는 않습니다.

@@ -11,7 +11,7 @@ import numpy as np
 
 from lse import __version__
 from lse.data import CMA_MANIFESTS, Corpus
-from lse.kaloscope import MAPPING_SHA256, MODEL_SHA256, Kaloscope
+from lse.kaloscope import MAPPING_SHA256, Kaloscope
 from lse.safebooru import VERIFIED, analyze, registry, resolve_ranks
 
 
@@ -71,7 +71,7 @@ def check(tags, models, commons, prints):
         control[key] = control.get(key, 0) + 1
     return {
         "version": __version__,
-        "model_sha256": MODEL_SHA256,
+        "model_sha256": model.sha256,
         "mapping_sha256": MAPPING_SHA256,
         "snapshot_sha256": sha256(tags.read_bytes()).hexdigest(),
         "tags": len(index["tags"]),

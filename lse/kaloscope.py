@@ -13,6 +13,18 @@ from .images import read_image
 # DraconicDragon/Kaloscope-onnx, 9943edc1, v2.0 (model LFS object and raw CSV).
 MODEL_SHA256 = "b50ab39b8986a2da9c4070226fb7f1009a34896ddf3c316156a84c64b0433219"
 MAPPING_SHA256 = "45aa78dacd9751de1c7a7293237845072c093dc915b72f1d4b5597ea2ff92cd4"
+# The converted files store weights compactly and retain float32 I/O and activations.
+MODEL_FILES = {
+    "fp32": {"size": 733886867, "sha256": MODEL_SHA256},
+    "fp16": {
+        "size": 368215760,
+        "sha256": "1fea1dc7f012e3c3f4613f80c9264b27a28959ad92f66c468d00f96e58f67755",
+    },
+    "int8": {
+        "size": 186225747,
+        "sha256": "9fbc1f83e503000e0da4430a2ef67729721bd705984c5dac7f529b94dce0eb91",
+    },
+}
 CLASSES = 39261
 SIDE = 448
 
@@ -121,7 +133,19 @@ class Kaloscope:
         self.labels = load_labels(directory / "mapping.csv")
         model = directory / "kaloscope.onnx"
         with model.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != MODEL_SHA256:
+            self.sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+        if self.sha256 == MODEL_SHA256:
+            self.storage = "fp32"
+        else:
+            self.storage = next(
+                (
+                    key
+                    for key, spec in MODEL_FILES.items()
+                    if spec["sha256"] == self.sha256
+                ),
+                None,
+            )
+            if not self.storage:
                 raise ValueError("kaloscope.onnx SHA-256 mismatch")
         import onnxruntime as ort
 

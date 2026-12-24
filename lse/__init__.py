@@ -1,3 +1,3 @@
 """Offline style analysis. No weights or training examples are bundled."""
 
-__version__ = "2.0.0.dev4"
+__version__ = "3.0.0a1"

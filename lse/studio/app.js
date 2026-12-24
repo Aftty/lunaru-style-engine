@@ -54,7 +54,7 @@ let current = null,
   revision = 0
 const domain = model?.domain === "synthetic" ? "합성 패턴" : cma ? "역사 목판화" : "등록 작품"
 $("about").textContent =
-  "Lunaru Style Engine 2.0 · 개발판" + (cma ? "　/　The Cleveland Museum of Art · CC0" : "")
+  "Lunaru Style Engine 3.0 · 개발판" + (cma ? "　/　The Cleveland Museum of Art · CC0" : "")
 if (!safe)
   $("warning").textContent =
     domain +
@@ -317,6 +317,7 @@ async function openPicture(item, pair = false) {
       thumbnail: !!item.vector,
       result: safe ? safeResult(f.visual, id) : predict(model, f, id),
     }
+    if (safe?.vision) globalThis.v3Prepare?.(data, pixels, f.raw, id, pair && !!current)
     if (pair && current) compare(data)
     else {
       if (safe && data.result.reason === "model_required") {

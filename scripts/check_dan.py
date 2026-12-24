@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import platform
 import resource
 import time
 from hashlib import sha256
@@ -84,7 +85,23 @@ def count(m, truth, ranked, shown):
         m["shown_wrong"] += 1
 
 
-def check(tags, models, commons, prints, tyson, fetch=False):
+def compare(outputs, baseline, cohort):
+    if (
+        baseline.get("cohort_sha256") != cohort
+        or baseline.get("model_sha256") != MODEL_SHA256
+        or len(baseline["predictions"]) != len(outputs)
+    ):
+        raise ValueError("expected FP32 results on the identical evaluation cohort")
+    pairs = list(zip(outputs, baseline["predictions"], strict=True))
+    return {
+        "changed_top1": sum(a["ids"][:1] != b["ids"][:1] for a, b in pairs),
+        "changed_top5_set": sum(set(a["ids"]) != set(b["ids"]) for a, b in pairs),
+        "changed_display": sum(a["shown"] != b["shown"] for a, b in pairs),
+        "max_peak_change": max(abs(a["peak"] - b["peak"]) for a, b in pairs),
+    }
+
+
+def check(tags, models, commons, prints, tyson, fetch=False, baseline=None):
     index = registry(tags, artist.HOST)
     guard = index["print_guard"]
     corpus = Corpus(prints)
@@ -104,13 +121,22 @@ def check(tags, models, commons, prints, tyson, fetch=False):
         (corpus.root / r["file"], r["sha256"], None) for r in corpus.parts["test"]
     )
     metrics = {
-        key: {name: metric() for name in ("center", "tags", "two_views", "final")}
+        key: {
+            name: metric()
+            for name in ("center", "tags", "two_views", "final", "agreement_only")
+        }
         for key in ("kasuga", "tyson", "prints", "known")
     }
     start = time.perf_counter()
     model = Kaloscope(models)
     head = artist.ArtistHead(index, model.labels)
     startup = time.perf_counter() - start
+    # Warm up with the first fixed sample, excluded from the latency statistics.
+    model.predict_views(read_image(*cases[0][:2])[0])
+    cohort = sha256(
+        tags.read_bytes() + json.dumps([(d, t) for _, d, t in cases]).encode()
+    ).hexdigest()
+    outputs = []
     refs, timings, seen = {}, [], []
     for path, digest, truth in cases:
         start = time.perf_counter()
@@ -148,15 +174,44 @@ def check(tags, models, commons, prints, tyson, fetch=False):
             if truth is None
             else ("tyson" if truth == "tyson_tan" else "kasuga")
         )
+        full = head.rank(artist.project(logits[[1, 1]], len(model.labels)), 5, 0)[1]
+        agreed = bool(tagged and full and tagged[0]["tag"] == full[0]["tag"])
+        displayed = [] if held else shown
+        outputs.append(
+            {
+                "ids": [index["tags"][r["tag"]] for r in ranked],
+                "shown": index["tags"][displayed[0]["tag"]] if displayed else None,
+                "peak": float(head.pool(scores).max()),
+            }
+        )
         for key in [group, "known"] if truth else [group]:
             m = metrics[key]
             count(m["center"], truth, center, [r for r in center if r["score"] >= 0.05])
             count(m["tags"], truth, tagged, head.rank(single, 5, 0.05)[1])
             count(m["two_views"], truth, ranked, shown)
-            count(m["final"], truth, ranked, [] if held else shown)
+            count(m["final"], truth, ranked, displayed)
+            count(m["agreement_only"], truth, ranked, displayed if agreed else [])
+    import onnxruntime as ort
+
     return {
         "version": __version__,
-        "model_sha256": MODEL_SHA256,
+        "storage": model.storage,
+        "model_sha256": model.sha256,
+        "model_bytes": (models / "kaloscope.onnx").stat().st_size,
+        "runtime": {
+            "provider": model.session.get_providers(),
+            "ort": ort.__version__,
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "machine": platform.machine(),
+            "threads": model.session.get_session_options().intra_op_num_threads,
+            "warmup_images": 1,
+        },
+        "cohort_sha256": cohort,
+        "predictions": outputs,
+        "versus_fp32": compare(outputs, json.loads(baseline.read_bytes()), cohort)
+        if baseline
+        else None,
         "snapshot_sha256": sha256(tags.read_bytes()).hexdigest(),
         "eval_sha256": sha256(LEDGER.read_bytes()).hexdigest(),
         "min_score": 0.05,
@@ -180,5 +235,10 @@ if __name__ == "__main__":
         "--fetch",
         action="store_true",
         help="fetch pinned CC BY-SA 4.0 evaluation files",
+    )
+    ap.add_argument(
+        "--baseline",
+        type=Path,
+        help="report for FP32 on the same ordered evaluation inputs",
     )
     print(json.dumps(check(**vars(ap.parse_args())), indent=2))

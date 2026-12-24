@@ -24,6 +24,7 @@ def run(args):
             args.models,
             args.limit,
             args.min_score,
+            agreement_only=getattr(args, "agreement_only", False),
         )
     if args.command == "describe":
         return {
@@ -127,6 +128,8 @@ def main():
         )
         sub.add_argument("--limit", type=int, default=5)
         sub.add_argument("--min-score", type=float, default=0.05)
+        if site == "danbooru":
+            sub.add_argument("--agreement-only", action="store_true")
     sub = cmds.add_parser("match", help="rank similar works and artist candidates")
     sub.add_argument("gallery", type=Path)
     sub.add_argument("image", type=Path)

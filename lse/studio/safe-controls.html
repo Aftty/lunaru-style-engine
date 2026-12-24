@@ -5,11 +5,17 @@
     <input id="weights" type="file" accept=".onnx" hidden>
   </div>
   <p id="modelState" role="status"></p>
-  <div id="setup"><a rel="noopener noreferrer" target="_blank" href="https://huggingface.co/DraconicDragon/Kaloscope-onnx/resolve/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0/kaloscope_2-0.onnx?download=true">ONNX 모델 받기 ↗</a> · 734 MB · 연구용
-  <p>받은 파일을 이 기기에서 선택하세요. 메모리 사용량이 커 PC를 권장합니다.</p></div>
+  <div id="setup"><a rel="noopener noreferrer" target="_blank" href="https://huggingface.co/DraconicDragon/Kaloscope-onnx/resolve/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0/kaloscope_2-0.onnx?download=true">원본 모델 받기 ↗</a> · 734 MB · 연구용
+  <p>원본 또는 LSE 경량 모델(FP16 368 MB, INT8 186 MB)을 선택하세요. 실행에는 파일 크기보다 큰 메모리가 필요합니다.</p>
+  <div class="options">
+    <label><input id="rememberModel" type="checkbox"> 모델을 저장해 자동으로 열기</label>
+    <label><input id="forceWasm" type="checkbox"> WASM만 사용</label>
+  </div></div>
+  <div class="row"><p id="cacheStatus" role="status"></p><button type="button" id="forgetModel" hidden>저장본 삭제</button></div>
   <div class="options">
     <label>후보 수 <select id="topk"><option>3</option><option selected>5</option><option>10</option><option>25</option></select></label>
     <label>최소 점수 <select id="cutoff"><option>0</option><option>0.01</option><option selected>0.05</option><option>0.10</option><option>0.25</option></select></label>
+    <label id="agreementControl"><input id="agreementOnly" type="checkbox"> 중앙부와 전체의 1순위가 일치할 때만 표시</label>
   </div>
 </section>
 <section id="safeTags">

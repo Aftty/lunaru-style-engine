@@ -1,6 +1,6 @@
 // Offline acceptance checks using real files and the optional pinned model.
 import { chromium } from "playwright-core"
-import { readFile } from "node:fs/promises"
+import { readFile, stat } from "node:fs/promises"
 
 import { join, basename } from "node:path"
 import assert from "node:assert/strict"
@@ -101,9 +101,15 @@ try {
   })
   await page.waitForFunction(() => document.querySelector("#modelState").textContent.includes("크기"))
   if (weights && weights !== "-") {
-    const { reference } = JSON.parse(
-      await readFile(dan ? "reports/dev4-cpu.json" : "reports/dev3-cpu.json", "utf8"),
+    const bytes = (await stat(weights)).size
+    const precision = await page.evaluate(
+      (n) => Object.entries(safe.weights ?? {}).find(([, spec]) => spec.size === n)?.[0],
+      bytes,
     )
+    const cpu = dan ? (precision ? "v3-" + precision : "dev4-cpu") : "dev3-cpu"
+    const { reference, model_sha256 } = JSON.parse(await readFile("reports/" + cpu + ".json", "utf8"))
+    if (precision && dan)
+      assert.equal(model_sha256, await page.evaluate((p) => safe.weights[p].sha256, precision))
     summary.cpu_diffs = {}
     async function compareCPU(name) {
       const actual = await page.evaluate(() => {
@@ -165,6 +171,18 @@ try {
     assert.equal(exported.candidates[0].class_id, 14315)
     assert.equal(exported.candidates[0].tag_id, 1433142)
     assert.equal(exported.candidates[0].tag, "kasuga_(kasuga39)")
+    if (precision) {
+      summary.runtime = exported.runtime
+      assert.equal(summary.runtime.precision, precision)
+      if (dan) {
+        assert.equal(exported.agreement_only, false)
+        assert.equal(exported.view_candidates.center.tag_id, 1433142)
+        assert.equal(exported.view_candidates.full.tag_id, 1433142)
+        await page.check("#agreementOnly")
+        assert.equal(await page.evaluate(() => current.result.agreement_only), true)
+        assert.equal(await page.evaluate(() => current.result.status), "ranked")
+      }
+    }
     summary.status = exported.status
     summary.reason = exported.reason
     summary.top = exported.candidates[0] || null

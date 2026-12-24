@@ -1,0 +1,28 @@
+{
+  "chromium": "156.0.8078.79",
+  "model_sha256": "30dbd1bd5162eb89de4ce12cd65d6accd0f8738c1d6e9946e0198762cce76912",
+  "widths": [
+    320,
+    390,
+    1024
+  ],
+  "first_analysis_ms": 467,
+  "dimensions": 585,
+  "embedding_max_error": 1.0244548320770264e-7,
+  "control_error": 2.0407079803774764e-8,
+  "metric_error": 2.384185791015625e-7,
+  "neighbours_max_error": 1.1920928955078125e-7,
+  "region_max_error": 3.885780586188048e-16,
+  "detail_regions": 9,
+  "identical_cosine": 0.9999998514589967,
+  "regions": 4,
+  "features_per_region": 6,
+  "tags": 4,
+  "related": 5,
+  "weighted_artists": 2,
+  "prompt_formats": 2,
+  "export": true,
+  "history_restored": true,
+  "history_deleted": true,
+  "external_http_requests": 0
+}

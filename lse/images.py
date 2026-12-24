@@ -14,6 +14,10 @@ SIZES = {"tiny": 96, "mobilenet_v3_small": 224}
 def read_image(path: Path, expected=None):
     with path.open("rb") as stream:
         data = stream.read(LIMIT + 1)
+    return decode_image(data, expected)
+
+
+def decode_image(data, expected=None):
     if len(data) > LIMIT:
         raise ValueError("image exceeds 24 MiB")
     digest = sha256(data).hexdigest()

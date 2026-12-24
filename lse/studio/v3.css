@@ -1,0 +1,206 @@
+.right nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.right nav button {
+  font-size: clamp(12px, 1.4vw, 15px);
+  padding-inline: 2px;
+  white-space: nowrap;
+  letter-spacing: -0.05em;
+}
+.visionBlock {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#visionBox {
+  background: linear-gradient(125deg, #251f34, #191a25);
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #393348;
+  margin-bottom: 22px;
+}
+#visionBox h2 {
+  font-size: 18px;
+  letter-spacing: -0.045em;
+}
+#visionBox em {
+  font-style: normal;
+  color: #d1b9ff;
+}
+#visionStatus {
+  color: #8cdec7;
+}
+#visionBox p,
+#views p,
+#draft p,
+#tiles p {
+  margin: 7px 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#visionCandidates .row,
+#views .row {
+  font-size: 14px;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid #fff1;
+}
+.visionBlock .score {
+  color: var(--accent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#visionRelated {
+  font-size: 13px;
+  padding-top: 10px;
+  color: var(--accent);
+}
+#visionWorks a {
+  display: block;
+  padding-top: 10px;
+  text-underline-offset: 3px;
+}
+#views,
+#tiles {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 15px;
+  background: #1b1b25;
+}
+#localMaps .zone {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px repeat(3, 1fr);
+  gap: 10px;
+  padding-top: 14px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.zone strong {
+  color: var(--ink);
+}
+.zone i {
+  display: block;
+  height: 4px;
+  background: #d4baff;
+  margin-top: 4px;
+  border-radius: 3px;
+}
+.zone div:nth-child(3) i {
+  background: #8cdec7;
+}
+.zone div:nth-child(4) i {
+  background: #ffba8d;
+}
+#draft select,
+#draft textarea,
+#draft input:not([type="range"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #1c1c27;
+  border: 1px solid #40404f;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+}
+#draft label {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+#draft h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+#draft textarea {
+  resize: vertical;
+  width: 100%;
+  line-height: 1.6;
+}
+#draft button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #242431;
+  border: 1px solid #403d50;
+  color: #dfceff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#draft button[aria-pressed="true"],
+#draft #copyDraft,
+#draft #sendDraft {
+  background: var(--accent);
+  color: #180e26;
+}
+#draft .buttonWrap,
+#draft #descriptors,
+#draft #pickArtists,
+#draft .inputRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+#draft #manualTag {
+  flex: 1;
+}
+#draft #mix {
+  display: grid;
+  gap: 6px;
+}
+#draft .mixRow {
+  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 27% auto auto;
+  gap: 8px;
+}
+#draft input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#draft #shelf {
+  display: grid;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+}
+@media (max-width: 430px) {
+  .right nav button {
+    font-size: 12px;
+  }
+  #visionBox {
+    padding: 14px;
+  }
+  #localMaps .zone {
+    gap: 5px;
+    font-size: 11px;
+  }
+}
+
+#zonePicker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1;
+  background-size: 100% 100%;
+  background-color: white;
+  margin: 12px auto;
+}
+#zonePicker button {
+  border: 1px solid #ffffffad;
+  border-radius: 0;
+  color: white;
+  background: #11112233;
+  text-shadow: 0 1px 3px black;
+}
+#zonePicker button[aria-pressed="true"] {
+  background: #ac8bee33;
+  box-shadow: inset 0 0 0 4px #e1c7ff;
+}
+#tiles summary {
+  cursor: pointer;
+  padding: 12px 0 4px;
+}

@@ -1,5 +1,12 @@
 # 변경 이력
 
+## 3.0.0-alpha.1
+
+- CC0 작품 1,130점의 권리 원장과 자체 다중 해상도 CNN, 585차원 작품 검색, 분류 및 보류, ONNX 내보내기와 로컬 HTTP API를 추가했습니다.
+- 참조 작품 투표와 별도 학습 판화 123점 비교를 적용했습니다. [작가별 평가 범위 및 한계](reports/V3.md)를 공개합니다.
+- Kaloscope 가중치 FP16·INT8 저장 형식, 모델 검증·자동 로드·삭제, WebGPU 시도와 WASM 복구, 중앙부와 전체 일치 옵션을 추가했습니다.
+- 네 영역과 3×3 세부 선택, 학습 특징 비교, 시각 태그, 수동 작태 조합, 두 프롬프트 형식, 개인 기록 및 [Lunaru 로컬 연동](integration/README.md)을 제공합니다. WD 자동 태깅은 별도 CLI입니다.
+
 ## 2.0.0.dev4
 
 - [Danbooru 작가 태그 모델과 오프라인 스튜디오](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)를 추가했습니다. 기존 Safebooru 명령은 유지합니다.

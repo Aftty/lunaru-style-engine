@@ -1,0 +1,128 @@
+{
+  "validation": {
+    "known": 195,
+    "unknown": 88,
+    "top1": 94,
+    "top5": 133,
+    "accepted_correct": 54,
+    "known_held": 134,
+    "unknown_accepted": 8
+  },
+  "descriptor_baseline": {
+    "known": 181,
+    "unknown": 85,
+    "top1": 87,
+    "top5": 132,
+    "accepted_correct": 30,
+    "known_held": 150,
+    "unknown_accepted": 1
+  },
+  "manifest_sha256": "2960b9ab8a6cc06f146c0448a3763b5c44d28c6b27058abb222a886c54bb3a2a",
+  "split_sha256": "96bfac33c5c6e0404c27cb02d88c2d421fec0ebbf22eb1f956cf04d774fcdbc5",
+  "domain": "artist",
+  "removed_exact": 0,
+  "counts": {
+    "train": {
+      "known": 581
+    },
+    "val": {
+      "unknown_val": 88,
+      "known": 195
+    },
+    "test": {
+      "unknown_test": 85,
+      "known": 181
+    }
+  },
+  "version": "3.0.0a1",
+  "epochs": 32,
+  "best_epoch": 27,
+  "selection": {
+    "neural": 0.25,
+    "ridge": 1.0,
+    "val_macro": 0.4401428571428571
+  },
+  "trials": [
+    {
+      "neural": 1.0,
+      "ridge": 1.0,
+      "val_macro": 0.4000952380952381
+    },
+    {
+      "neural": 1.0,
+      "ridge": 0.1,
+      "val_macro": 0.39042857142857146
+    },
+    {
+      "neural": 1.0,
+      "ridge": 0.01,
+      "val_macro": 0.3924285714285714
+    },
+    {
+      "neural": 0.75,
+      "ridge": 1.0,
+      "val_macro": 0.4199523809523809
+    },
+    {
+      "neural": 0.75,
+      "ridge": 0.1,
+      "val_macro": 0.4234761904761905
+    },
+    {
+      "neural": 0.75,
+      "ridge": 0.01,
+      "val_macro": 0.4238095238095238
+    },
+    {
+      "neural": 0.5,
+      "ridge": 1.0,
+      "val_macro": 0.43680952380952376
+    },
+    {
+      "neural": 0.5,
+      "ridge": 0.1,
+      "val_macro": 0.42747619047619045
+    },
+    {
+      "neural": 0.5,
+      "ridge": 0.01,
+      "val_macro": 0.4304761904761905
+    },
+    {
+      "neural": 0.25,
+      "ridge": 1.0,
+      "val_macro": 0.4401428571428571
+    },
+    {
+      "neural": 0.25,
+      "ridge": 0.1,
+      "val_macro": 0.4294761904761904
+    },
+    {
+      "neural": 0.25,
+      "ridge": 0.01,
+      "val_macro": 0.42780952380952386
+    }
+  ],
+  "classes": 50,
+  "threshold": 1.0031427608261108,
+  "test": {
+    "known": 181,
+    "unknown": 85,
+    "top1": 86,
+    "top5": 124,
+    "accepted_correct": 42,
+    "known_held": 134,
+    "unknown_accepted": 0
+  },
+  "size": 1488461,
+  "sha256": "edc86a59dfa1d1b254b66cff27cb804ec65d4480c882018349647ba67855b6d8",
+  "max_errors": [
+    2.682209014892578e-07,
+    3.762543201446533e-07,
+    6.556510925292969e-07
+  ],
+  "train_export_seconds": 41.609839151000415,
+  "p50_onnx_ms": 0.10136800028703874,
+  "p95_onnx_ms": 0.15134374962144648
+}
