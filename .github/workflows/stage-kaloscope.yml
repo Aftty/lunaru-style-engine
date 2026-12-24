@@ -1,0 +1,38 @@
+name: Stage Kaloscope 2.0 in the LSE model draft
+on:
+  push:
+    branches: [release/kaloscope-v2.0-onnx]
+    paths: ['.github/workflows/stage-kaloscope.yml', '.github/kaloscope/**']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'Aftty/lunaru-style-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/kaloscope
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Download the pinned files and verify all checksums
+        run: |
+          url='https://huggingface.co/DraconicDragon/Kaloscope-onnx/resolve/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0'
+          curl --proto '=https' -fsSL --retry 3 "$url/class_mapping.csv" -o mapping.csv
+          curl --proto '=https' -fsSL --retry 3 "$url/kaloscope_2-0.onnx?download=true" -o kaloscope.onnx
+          sha256sum -c SHA256SUMS
+      - name: Attach to the draft and check the files downloaded from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          tag=kaloscope-v2.0-onnx
+          test "$(gh release view "$tag" --json isDraft --jq '.isDraft')" = true
+          gh release upload "$tag" Apache-2.0.txt *.md SHA256SUMS mapping.csv kaloscope.onnx
+          gh release download "$tag" --dir verify
+          cd verify
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum -c ../SHA256SUMS
