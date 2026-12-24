@@ -1,0 +1,36 @@
+name: Verify Lunaru Vision 4 alpha release
+on:
+  push:
+    branches: [release/vision-v4-alpha1]
+    paths: ['.github/workflows/stage-vision.yml', '.github/v4/**']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'Aftty/lunaru-style-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/v4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify release files
+        run: |
+          sha256sum --check SHA256SUMS
+          unzip -t Lunaru-Vision-4.zip
+      - name: Upload to draft and compare downloaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          tag=v4.0.0-alpha.1
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" Lunaru-Vision-4.zip vision4.json vision4.onnx safebooru.json V4-CREDITS.md NOTICE.md SHA256SUMS
+          gh release download "$tag" --dir verify
+          cd verify
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum --check ../SHA256SUMS
