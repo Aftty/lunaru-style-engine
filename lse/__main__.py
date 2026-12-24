@@ -12,6 +12,10 @@ from .visual import describe
 
 
 def run(args):
+    if args.command == "v4":
+        from .safevision import SafeVision
+
+        return SafeVision(args.model).analyze(args.image)
     if args.command in ("danbooru", "safebooru"):
         from . import artist, safebooru
         from .safebooru import analyze, registry
@@ -89,6 +93,9 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(prog="lse")
     cmds = parser.add_subparsers(required=True, dest="command")
+    sub = cmds.add_parser("v4", help="run the independent Safebooru artist model")
+    sub.add_argument("model", type=Path)
+    sub.add_argument("image", type=Path)
     for name in ["audit", "train", "evaluate", "infer", "export"]:
         sub = cmds.add_parser(name)
         if name != "infer":

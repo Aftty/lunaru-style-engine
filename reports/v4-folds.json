@@ -1,0 +1,168 @@
+{
+  "manifest": "2d261c6ab136070a551c507758ca65090830b22aea0319b67152e83e29036915",
+  "totals": {
+    "known": 25,
+    "top1": 22,
+    "known_held": 10,
+    "shown_correct": 14,
+    "shown_wrong": 1,
+    "baseline_top1": 21
+  },
+  "folds": [
+    {
+      "known": 6,
+      "top1": 4,
+      "top5": null,
+      "shown_correct": 2,
+      "shown_wrong": 0,
+      "known_held": 4,
+      "unknown": 0,
+      "false_accepts": 0,
+      "per_artist": {
+        "kasuga_(kasuga39)": {
+          "n": 3,
+          "top1": 3,
+          "shown_correct": 1
+        },
+        "tyson_tan": {
+          "n": 3,
+          "top1": 1,
+          "shown_correct": 1
+        }
+      },
+      "epoch": 29,
+      "baseline_top1": 4,
+      "test_ids": [
+        "e1517f1156472c17ac97a1dfe47fe0723198609536696708f22ba4db6b2ceab4",
+        "415def43bec647cb06db7ea04dbcaf8f409af72b620530ff6612f53d5444e716",
+        "be2a89e5b60908f307ce2b732de9a08da91b6bb533bb9324e76590b71015bcdd",
+        "1072de3187e06d8b6ab29dc7478a4775ede55b77f1f4661bed29fb8aeb7280a8",
+        "616a29217fd60684c00877fcd5ea479f66e0409ea5c8cebba25735db12b85143",
+        "9658204616a1b0af29a2d281a3279166ad634ec4a92329ee8843b04dcca8b9f3"
+      ]
+    },
+    {
+      "known": 6,
+      "top1": 5,
+      "top5": null,
+      "shown_correct": 4,
+      "shown_wrong": 1,
+      "known_held": 1,
+      "unknown": 0,
+      "false_accepts": 0,
+      "per_artist": {
+        "kasuga_(kasuga39)": {
+          "n": 3,
+          "top1": 2,
+          "shown_correct": 2
+        },
+        "tyson_tan": {
+          "n": 3,
+          "top1": 3,
+          "shown_correct": 2
+        }
+      },
+      "epoch": 39,
+      "baseline_top1": 5,
+      "test_ids": [
+        "29cd4cf499b9266a64ea116eeeedd34094930fc8705119c44bee65e95d965494",
+        "d8b03dfde9aad88d6186bde6752d459e1ffa7f1a9d5022c95fb355ecd77e6e40",
+        "c6b5885a650c9eb01d8d2aa8f5a3f9fb118ebd6e25b2908eca9cde5fb47edc5b",
+        "5cc25f84a656d6bbbdfb8b814f390053543bae24925e4f6d02aff1b47c59acd6",
+        "901cd95caac252afbb04644c2cc1d741717c208c580012a7281d39d6e0cca39a",
+        "02b62e1f576ec6502ba99047ac4b71b7a59597b9fa6aa467eed90cebc99b043e"
+      ]
+    },
+    {
+      "known": 5,
+      "top1": 5,
+      "top5": null,
+      "shown_correct": 3,
+      "shown_wrong": 0,
+      "known_held": 2,
+      "unknown": 0,
+      "false_accepts": 0,
+      "per_artist": {
+        "kasuga_(kasuga39)": {
+          "n": 2,
+          "top1": 2,
+          "shown_correct": 0
+        },
+        "tyson_tan": {
+          "n": 3,
+          "top1": 3,
+          "shown_correct": 3
+        }
+      },
+      "epoch": 39,
+      "baseline_top1": 5,
+      "test_ids": [
+        "c6bc0317f18ed25c534fcccab6773612a4d35677aa9440bd13410036681bfaa4",
+        "275c758cf9f04399daf4c53ce9efdcae9df2be4155ee6b1f12b99d4c3d1fc769",
+        "d1910c803807679b2102d17ee2541393f122598479528f14f145ed29ba0200a4",
+        "1aac817eab4439031455f67dd54db2f93b648b96c3318c80cec6f380c947cd4d",
+        "4487751e6ce0debe4921dad6f25653d3386a9968bb9be4e75644d21963483176"
+      ]
+    },
+    {
+      "known": 4,
+      "top1": 4,
+      "top5": null,
+      "shown_correct": 2,
+      "shown_wrong": 0,
+      "known_held": 2,
+      "unknown": 0,
+      "false_accepts": 0,
+      "per_artist": {
+        "kasuga_(kasuga39)": {
+          "n": 2,
+          "top1": 2,
+          "shown_correct": 0
+        },
+        "tyson_tan": {
+          "n": 2,
+          "top1": 2,
+          "shown_correct": 2
+        }
+      },
+      "epoch": 38,
+      "baseline_top1": 3,
+      "test_ids": [
+        "a5369fb8ff26fb07d6afd6cfda1d25659296e8d4a036f4baf8333413456cf21e",
+        "dad1d10792b29062f375adb9529cbe4b4da8db26904a2073c92523a5f23972e4",
+        "b05e5d8f0b76ef382e5a646c2c0cb873ed17a4ecba962c2410e079efa4d4239c",
+        "9b3f97e1c3239a3f326d8aec05e50b32f6a9ebdba717579210b836aef593391e"
+      ]
+    },
+    {
+      "known": 4,
+      "top1": 4,
+      "top5": null,
+      "shown_correct": 3,
+      "shown_wrong": 0,
+      "known_held": 1,
+      "unknown": 0,
+      "false_accepts": 0,
+      "per_artist": {
+        "kasuga_(kasuga39)": {
+          "n": 2,
+          "top1": 2,
+          "shown_correct": 1
+        },
+        "tyson_tan": {
+          "n": 2,
+          "top1": 2,
+          "shown_correct": 2
+        }
+      },
+      "epoch": 20,
+      "baseline_top1": 4,
+      "test_ids": [
+        "d74d5f893ad432401ae4d1d68ed0e009f47a01ebffdcbb165cd0ddb6c53575a0",
+        "fad42511f052110c531445c9ea1a5922082c276436ade7a4b881de5580024768",
+        "9733c4f1e4cf6ffe0c11fa3285c2e97c4fc85f1b96b4106a3a91919880863c8a",
+        "300c1d977779d66461d2ea2ca97281caa2b93b6c8be9b38a73ba72cf562c4bf4"
+      ]
+    }
+  ]
+}

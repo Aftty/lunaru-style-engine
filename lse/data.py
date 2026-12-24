@@ -18,7 +18,7 @@ FIELDS = ("file", "label", "group", "source", "license", "evidence", "sha256")
 ROLES = ("known", "unknown_val", "unknown_test")
 
 
-def require_rights(row):
+def require_rights(row, *, evaluation=False):
     if not isinstance(row, dict):
         raise TypeError("invalid rights record")
     for key in ("source", "license", "evidence", "sha256"):
@@ -32,6 +32,14 @@ def require_rights(row):
             "unverified",
         }:
             raise ValueError(f"missing rights field: {key}")
+    if evaluation:
+        if (
+            row.get("role") not in ("unknown_val", "unknown_test")
+            or row.get("evaluation_allowed") is not True
+            or row.get("training_allowed") is not False
+        ):
+            raise ValueError("invalid evaluation approval")
+        return
     if row.get("training_allowed") is not True:
         raise ValueError("training approval required")
 
@@ -44,6 +52,8 @@ def resolve(root, name):
 
 
 class Corpus:
+    evaluation_roles = frozenset()
+
     def __init__(self, manifest: Path):
         raw = manifest.read_bytes()
         self.id = sha256(raw).hexdigest()
@@ -55,7 +65,11 @@ class Corpus:
         rows = doc["images"]
         roles = {}
         for r in rows:
-            require_rights(r)
+            require_rights(
+                r,
+                evaluation=isinstance(r, dict)
+                and r.get("role") in self.evaluation_roles,
+            )
             if any(not isinstance(r[k], str) or not r[k].strip() for k in FIELDS):
                 raise ValueError("empty image field")
             if (

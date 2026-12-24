@@ -1,0 +1,68 @@
+#visionCandidates .tagLine,
+#candidates .tagLine,
+#tagList .tagLine {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.tagLine a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  margin-right: auto;
+}
+.tagLine small {
+  color: #8cdec7;
+  white-space: nowrap;
+}
+#visionRelated {
+  margin-top: 14px;
+}
+#visionWorks a {
+  font-size: 13px;
+  line-height: 1.65;
+}
+#myArtists {
+  margin: 18px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+#myArtists summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 650;
+}
+#myArtists p,
+#myArtists label,
+#myArtists div {
+  font-size: 13px;
+  color: var(--quiet);
+  line-height: 1.6;
+  margin: 10px 0;
+  display: block;
+}
+#myArtists input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 10px;
+  border: 1px solid var(--line);
+  margin-top: 5px;
+}
+#myArtists button {
+  padding: 8px 10px;
+}
+#profiles summary {
+  font-weight: 400;
+}
+#profiles button {
+  margin-left: 8px;
+}
+#visionBox #visionStatus {
+  white-space: nowrap;
+}

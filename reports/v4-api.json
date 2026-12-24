@@ -1,0 +1,9 @@
+{
+  "image": 200,
+  "invalid": 400,
+  "empty": 413,
+  "origin": 403,
+  "host": 403,
+  "route": 404,
+  "content_type": 415
+}

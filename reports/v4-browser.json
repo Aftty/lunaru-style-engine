@@ -1,0 +1,21 @@
+{
+  "chromium": "156.0.8078.79",
+  "model": "6acabb3ab5bf2057fe2fc57e637211298b69a7b7797e6e0b79d671769957db2c",
+  "external": false,
+  "names": [
+    "kasuga_(kasuga39)",
+    "tyson_tan"
+  ],
+  "ref": "d74d5f893ad432401ae4d1d68ed0e009f47a01ebffdcbb165cd0ddb6c53575a0",
+  "checked": 32,
+  "mismatch": [],
+  "max_metric_error": 4.023313522338867e-7,
+  "first_ms": 625,
+  "median_ms": 45,
+  "requests": [],
+  "errors": [],
+  "profile_gate": true,
+  "profile_persist_delete": true,
+  "regions_prompt_json": true,
+  "invalid_rejected": true
+}

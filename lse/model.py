@@ -79,6 +79,7 @@ def load(path):
                 "2.0.0.dev2",
                 "2.0.0.dev3",
                 "2.0.0.dev4",
+                "3.0.0a1",
                 __version__,
             }
             or meta["epochs"] < 1

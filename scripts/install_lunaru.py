@@ -71,7 +71,23 @@ def install(root, html, digest=None):
         marker not in data for marker in [b"lse:ready", b"lse:prompt", b"lse:image"]
     ):
         raise ValueError("expected a V3 Studio with the Lunaru integration protocol")
-    copies = {assets / "bridge.mjs": BRIDGE.read_bytes(), assets / "v3.html": data}
+    bridge = BRIDGE.read_bytes()
+    name = "v3.html"
+    if b'"schema":"lse.illustration.4"' in data:
+        # Retain internal action identifiers for compatibility with the existing Lunaru bridge.
+        app = (
+            app.replace(b" V3", b" V4")
+            .replace(b"'V3 ", b"'V4 ")
+            .replace(b'">V3<', b'">V4<')
+            .replace(b'"V3 ', b'"V4 ')
+        )
+        bridge = (
+            bridge.replace(b"/lse/v3.html", b"/lse/v4.html")
+            .replace(b" V3", b" V4")
+            .replace(b'"V3', b'"V4')
+        )
+        name = "v4.html"
+    copies = {assets / "bridge.mjs": bridge, assets / name: data}
     for path in copies:
         if path.exists() or path.is_symlink():
             raise FileExistsError(path)

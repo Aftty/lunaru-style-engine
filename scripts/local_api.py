@@ -6,10 +6,19 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from lse.images import LIMIT, decode_image
+from lse.safevision import SCHEMA, SafeVision
 from lse.vision import Vision
 
 
+def load_model(path):
+    if json.loads(path.read_bytes()).get("schema") == SCHEMA:
+        return SafeVision(path)
+    return Vision(path)
+
+
 def handler(model):
+    endpoint = "/v4/analyze" if isinstance(model, SafeVision) else "/v3/analyze"
+
     class Local(BaseHTTPRequestHandler):
         timeout = 15
 
@@ -32,7 +41,7 @@ def handler(model):
                 or "Transfer-Encoding" in self.headers
             ):
                 return self.respond(403, {"error": "local clients only"})
-            if self.path != "/v3/analyze":
+            if self.path != endpoint:
                 return self.respond(404, {"error": "invalid route"})
             if self.headers.get_content_type() not in (
                 "image/png",
@@ -61,5 +70,7 @@ if __name__ == "__main__":
     cli.add_argument("model", type=Path)
     cli.add_argument("--port", type=int, default=8765)
     args = cli.parse_args()
-    with HTTPServer(("127.0.0.1", args.port), handler(Vision(args.model))) as server:
+    with HTTPServer(
+        ("127.0.0.1", args.port), handler(load_model(args.model))
+    ) as server:
         server.serve_forever()

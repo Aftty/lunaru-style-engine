@@ -1,0 +1,14 @@
+<section id="safeTags">
+  <label for="tagQuery" id="tagLabel">Safebooru 작가 태그 검색</label>
+  <input type="search" placeholder="태그 또는 작가명" id="tagQuery" maxlength="255" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div id="tagList"></div><p id="tagCount"></p>
+</section>
+<details id="myArtists">
+  <summary>내 작가 자료 <span id="libraryCount"></span></summary>
+  <p>현재 이미지를 작가 태그에 등록하면, 같은 태그의 특징을 평균해 다음 그림과 비교합니다. 파일 해시와 특징, 태그, 출처·허가 기록만 이 기기에 최대 120점 저장합니다. 내장 모델의 학습과 분리됩니다.</p>
+  <label>작가 태그<input id="enrolTag" placeholder="Safebooru 태그" maxlength="255"></label>
+  <label>출처와 사용 근거<input id="enrolSource" placeholder="본인 작품 또는 사용 허가 기록" maxlength="250"></label>
+  <label><input type="checkbox" id="enrolConsent"> 이 그림의 등록과 특징 추출 권한을 확인했습니다.</label>
+  <div><button id="enrol" disabled>현재 이미지 등록</button> <button id="eraseArtists">모두 삭제</button></div>
+  <div id="enrolStatus" role="status"></div><div id="profiles"></div>
+</details>

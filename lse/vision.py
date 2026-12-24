@@ -117,10 +117,10 @@ def controls(info):
     return vectors
 
 
-def validate(info):
+def validate(info, *, schema=SCHEMA):
     if (
         not isinstance(info, dict)
-        or info.get("schema") != SCHEMA
+        or info.get("schema") != schema
         or not isinstance(info.get("threshold"), (float, int))
         or not math.isfinite(info["threshold"])
         or not isinstance(info.get("labels"), list)

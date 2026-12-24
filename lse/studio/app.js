@@ -320,12 +320,12 @@ async function openPicture(item, pair = false) {
     if (safe?.vision) globalThis.v3Prepare?.(data, pixels, f.raw, id, pair && !!current)
     if (pair && current) compare(data)
     else {
-      if (safe && data.result.reason === "model_required") {
+      if (safe && !safe.standalone && data.result.reason === "model_required") {
         data.tensor = prepareKaloscope(pixels)
         if (danbooru && data.tensor) data.fullTensor = prepareKaloscope(pixels, true)
       }
       render(data)
-      if (safe) runSafe(data)
+      if (safe && !safe.standalone) runSafe(data)
     }
   } catch (error) {
     if (seq !== revision) return

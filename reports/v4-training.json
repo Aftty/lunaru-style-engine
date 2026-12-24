@@ -1,0 +1,87 @@
+{
+  "manifest_sha256": "2d261c6ab136070a551c507758ca65090830b22aea0319b67152e83e29036915",
+  "split_sha256": "fbe98290a3836084bc9f6da9a707ca16a106e8f445ce6de8ce5a72c4d4c48fdf",
+  "domain": "artist",
+  "removed_exact": 0,
+  "counts": {
+    "train": {
+      "known": 15
+    },
+    "val": {
+      "unknown_val": 16,
+      "known": 5
+    },
+    "test": {
+      "unknown_test": 23,
+      "known": 5
+    }
+  },
+  "labels": {
+    "tyson_tan": 1201194,
+    "kasuga_(kasuga39)": 1433142
+  },
+  "epochs": 40,
+  "selected_epoch": 28,
+  "training_and_export_s": 4.540719893999267,
+  "onnx_bytes": 192385,
+  "sha256": "6acabb3ab5bf2057fe2fc57e637211298b69a7b7797e6e0b79d671769957db2c",
+  "dimensions": 553,
+  "threshold": [
+    1.3693275315856934,
+    1.0190714597702026
+  ],
+  "validation": {
+    "known": 5,
+    "top1": 4,
+    "top5": null,
+    "shown_correct": 3,
+    "shown_wrong": 0,
+    "known_held": 2,
+    "unknown": 16,
+    "false_accepts": 0,
+    "per_artist": {
+      "kasuga_(kasuga39)": {
+        "n": 2,
+        "top1": 2,
+        "shown_correct": 1
+      },
+      "tyson_tan": {
+        "n": 3,
+        "top1": 2,
+        "shown_correct": 2
+      }
+    }
+  },
+  "test": {
+    "known": 5,
+    "top1": 4,
+    "top5": null,
+    "shown_correct": 4,
+    "shown_wrong": 0,
+    "known_held": 1,
+    "unknown": 23,
+    "false_accepts": 0,
+    "per_artist": {
+      "kasuga_(kasuga39)": {
+        "n": 2,
+        "top1": 2,
+        "shown_correct": 2
+      },
+      "tyson_tan": {
+        "n": 3,
+        "top1": 2,
+        "shown_correct": 2
+      }
+    }
+  },
+  "histogram_mean_similarity_top1": 4,
+  "onnx_max_errors": [
+    2.2351741790771484e-07,
+    6.556510925292969e-07,
+    5.960464477539062e-07
+  ],
+  "cpu_graph_ms_p50_p95": [
+    0.3826689999186783,
+    0.628632899406511
+  ]
+}

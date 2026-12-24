@@ -7,23 +7,24 @@ from http.server import HTTPServer
 from pathlib import Path
 from threading import Thread
 
-from lse.vision import Vision
+from lse.safevision import SafeVision
 
 try:
-    from .local_api import handler
+    from .local_api import handler, load_model
 except ImportError:
-    from local_api import handler
+    from local_api import handler, load_model
 
 
 def check(model, image):
-    net = Vision(model)
+    net = load_model(model)
+    route_path = "/v4/analyze" if isinstance(net, SafeVision) else "/v3/analyze"
     server = HTTPServer(("127.0.0.1", 0), handler(net))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
         codes = {}
 
-        def request(name, expected, body, route="/v3/analyze", **headers):
+        def request(name, expected, body, route=route_path, **headers):
             client = HTTPConnection("127.0.0.1", server.server_port, timeout=8)
             try:
                 client.request(

@@ -1,6 +1,8 @@
 // Vision runs independently of the optional illustration classifier.
 ;(() => {
   const net = safe.vision
+  const solo = safe.standalone === true
+  const brand = solo ? "Vision 4" : "Vision 3"
   const controls = net.controls ? new Float32Array(decodeBinary(net.controls.vectors).buffer) : null
   function negativeMatch(z) {
     let best = -2
@@ -38,7 +40,7 @@
     "이미지를 열면 내장 모델이 미술관 작가 " +
     net.labels.length +
     "명의 작품과 비교합니다. 일러스트 작가 후보는 아래에서 별도 모델을 선택하세요."
-  $("ranking").querySelector("#visionBox + .row h2").textContent = "Danbooru 작가 후보"
+  if (!solo) $("ranking").querySelector("#visionBox + .row h2").textContent = "Danbooru 작가 후보"
   $("basis").after(block("views", ""))
   $("views").hidden = true
   $("profile").append(
@@ -185,9 +187,9 @@
       const similarity = Math.min(1, Math.max(-1, dot(base.embedding, out.embedding.data)))
       if (!Number.isFinite(similarity)) throw Error()
       base.result.comparison.vision_cosine = similarity
-      pairStatus.textContent = "Vision 3 학습 특징 유사도　" + similarity.toFixed(3)
+      pairStatus.textContent = brand + " 학습 특징 유사도　" + similarity.toFixed(3)
     } catch {
-      if (base === current && data === base.pair) pairStatus.textContent = "Vision 3 비교 보류"
+      if (base === current && data === base.pair) pairStatus.textContent = brand + " 비교 보류"
     }
   }
   async function infer(data, pixels, hist, id) {
@@ -197,6 +199,19 @@
       const s = out.scores.data,
         d = out.similarities.data
       if (!s.every(Number.isFinite) || !d.every(Number.isFinite)) throw Error("invalid scores")
+      if (solo) {
+        if (!out.embedding.data.every(Number.isFinite)) throw Error("invalid embedding")
+        data.embedding = Array.from(out.embedding.data)
+        const result = classifyV4(s, d, id)
+        data.result.vision = result
+        data.digest = id
+        data.result.status = result.status
+        data.result.candidates = result.candidates
+        paintVision(result)
+        historyList()
+        globalThis.v3Refresh(data.result)
+        return
+      }
       const rank = (v) => Array.from(v.keys()).sort((a, b) => v[b] - v[a])
       const order = rank(s),
         nearest = rank(d),
@@ -234,6 +249,7 @@
     } catch (e) {
       ready = null
       if (data !== current) return
+      if (solo) data.result.status = "unavailable"
       data.result.vision = { status: "unavailable" }
       paintVision(data.result.vision)
     } finally {
@@ -241,6 +257,7 @@
     }
   }
   function paintVision(r) {
+    if (solo) return paintV4(r)
     $("visionStatus").textContent =
       { ranked: "참고 후보", unknown: "판단 보류", unavailable: "실행 불가", low_information: "정보 부족" }[
         r.status
@@ -369,7 +386,7 @@
   for (const k of ["vFormat", "negative", "extraTerms"]) $(k).oninput = compose
   $("copyDraft").onclick = () => copy($("positive").value)
   $("copyNeg").onclick = () => copy($("negative").value)
-  const key = "lunaru.vision.3.saved"
+  const key = solo ? "lunaru.vision.4.saved" : "lunaru.vision.3.saved"
   function readShelf() {
     try {
       const a = JSON.parse(localStorage.getItem(key) || "[]")
@@ -558,8 +575,9 @@
     for (const v of Object.values(views || {})) if (v?.tag) options.add(v.tag)
     $("pickArtists").replaceChildren(...[...options].map((tag) => button("+ " + tag, () => add(tag))))
   }
-  document.querySelector(".brand small").textContent = "3.0"
-  $("about").textContent = "Lunaru Vision 3 · " + safe.checked_utc
+  if (solo) configureV4()
+  document.querySelector(".brand small").textContent = solo ? "4.0" : "3.0"
+  $("about").textContent = "Lunaru " + brand + " · " + safe.checked_utc
   if (parent !== window && /^https?:$/.test(location.protocol)) {
     $("sendDraft").hidden = false
     $("sendDraft").onclick = () =>

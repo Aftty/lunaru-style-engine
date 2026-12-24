@@ -1,0 +1,20 @@
+{
+  "manifest_sha256": "2d261c6ab136070a551c507758ca65090830b22aea0319b67152e83e29036915",
+  "split_sha256": "fbe98290a3836084bc9f6da9a707ca16a106e8f445ce6de8ce5a72c4d4c48fdf",
+  "domain": "artist",
+  "removed_exact": 0,
+  "counts": {
+    "train": {
+      "known": 15
+    },
+    "val": {
+      "unknown_val": 16,
+      "known": 5
+    },
+    "test": {
+      "unknown_test": 23,
+      "known": 5
+    }
+  },
+  "checked": 68
+}
