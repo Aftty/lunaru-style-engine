@@ -1,0 +1,36 @@
+name: Verify the LSE Danbooru model draft
+on:
+  push:
+    branches: [release/danbooru-dev4]
+    paths: ['.github/workflows/stage-danbooru.yml', '.github/dev4/**']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'Aftty/lunaru-style-engine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/dev4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check build artifacts
+        run: |
+          sha256sum --check SHA256SUMS
+          unzip -t Lunaru-Danbooru-dev4.zip
+      - name: Upload to the draft and verify the downloaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          tag=lse-danbooru-dev4
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" Apache-2.0.txt NOTICE.md Lunaru-Danbooru-dev4.zip artist-head.onnx danbooru.json SHA256SUMS
+          gh release download "$tag" --dir verify
+          cd verify
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum --check ../SHA256SUMS
