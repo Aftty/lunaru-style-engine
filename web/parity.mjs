@@ -1,4 +1,4 @@
-// Compare actual JPEG decoders + feature extraction on standard held-out prints.
+// Compare actual image decoders + feature extraction on standard held-out prints and the local Commons pilot.
 // Run only on the local test input produced by scripts/validate_gallery.py.
 import { chromium } from "playwright-core"
 import { readFile } from "node:fs/promises"
@@ -27,7 +27,7 @@ try {
     palettes = 0
   const times = []
   for (const { file, expected } of examples) {
-    assert.match(basename(file), /^\d+\.\d+\.jpg$/)
+    assert.match(basename(file), /^(?:\d+\.\d+\.jpg|\d+\.png)$/)
     const start = performance.now()
     await page.setInputFiles("#file", file)
     await page.waitForFunction(

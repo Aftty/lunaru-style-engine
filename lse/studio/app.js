@@ -1,6 +1,5 @@
 const $ = (id) => document.getElementById(id)
-const { model, pictures, samples } = JSON.parse($("payload").textContent)
-const cma = model.manifest_sha256 === "3049d4cb984e133e064c5523bbc19cf0531ce64a652c7803a7d8c01003ddbbc6"
+const { model, pictures, samples, cma } = JSON.parse($("payload").textContent)
 const names = {
   "Katsukawa Shunshō": "가쓰카와 슌쇼",
   "Katsushika Hokusai": "가쓰시카 호쿠사이",

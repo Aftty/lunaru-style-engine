@@ -1,6 +1,11 @@
 # 데이터 준비와 권리 확인
 
-## 클리블랜드 미술관 목판화 119장
+## 2.0.0.dev2 추가 자료
+
+- [판화 68점](docs/cma-extra.json)은 아래 미술관 기준을 통과한 학습 전용 보충 자료입니다. 히로시게 15점, 하루노부 2점, 슌쇼 4점, 호쿠사이 12점, 우타마로 35점입니다. 연작명과 기존 검증·테스트 목록을 대조해 도카이도 53차, 에도 명소 백경, 주신구라 등 해당 평가 연작의 후보를 제외했습니다. 기존 자료와 함께 중복 검사를 수행했습니다.
+- [Kasuga 작품 12점](docs/DANBOORU.md)은 CC BY-SA 3.0으로 공개한 Commons 원본입니다. 단부루 게시물과 파일 단위로 대조한 [권리 기록](docs/danbooru-commons.json)을 참조하세요. 판화 전용 HTML과 별도로 실험했습니다.
+
+## 클리블랜드 미술관 기본 목판화 119장
 
 [The Cleveland Museum of Art Open Access](https://www.clevelandart.org/open-access)는 CC0로 지정한 이미지와 데이터의 허가 없는 재사용 및 응용을 허용합니다. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)의 권리 포기 및 보충적 허가 범위에서 학습과 평가에 사용했습니다. 상표 사용 권리와 미술관의 보증을 의미하지 않습니다.
 
@@ -47,6 +52,8 @@ file,label,group,source,license,evidence,sha256,role,training_allowed
 | sha256 | 승인 당시 파일의 소문자 SHA-256 |
 | role | `known`, `unknown_val`, `unknown_test` 중 하나. 한 작가에 한 역할만 허용 |
 | training_allowed | 검토자가 승인한 경우에만 CSV에서 `true`, JSON에서 불리언 true |
+
+선택 열 `train_only`는 등록 작가의 추가 학습 작품에만 `true`를 지정할 수 있습니다. 기존 분할을 먼저 만들고 학습 데이터 끝에 추가합니다. 검증·테스트 그룹과 겹치거나 기존 두 그룹을 잇는 자료는 거부합니다. 신규 작가를 추가할 때는 JSON 최상위의 선택 배열 `split_order`에 기존 작가 순서와 새 작가를 이어 적으면 기존 작가의 시드 순서를 유지할 수 있습니다. 각 등록 라벨을 한 번씩 포함해야 합니다.
 
 JSON 최상위 객체는 `domain`과 `images` 배열로 구성합니다. 배열 원소는 CSV와 같은 키를 갖습니다. 스크립트는 필수 필드와 명시적 승인, 파일 일치 여부를 검사합니다. 승인자의 법적 권한, 증빙의 진위, 계약이 허용하는 배포 범위는 사람이 확인해야 합니다.
 

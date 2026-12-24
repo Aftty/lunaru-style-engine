@@ -72,7 +72,7 @@ def load(path):
         if (
             len(meta["split_sha256"]) != 64
             or len(meta["manifest_sha256"]) != 64
-            or meta["version"] not in {"0.1.0", __version__}
+            or meta["version"] not in {"0.1.0", "2.0.0.dev1", __version__}
             or meta["epochs"] < 1
             or meta["arch"] not in SIZES
             or meta["domain"] not in ("artist", "synthetic")

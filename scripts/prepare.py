@@ -16,6 +16,10 @@ def prepare(ledger):
         for raw in csv.DictReader(stream):
             row = {k: raw[k].strip() for k in (*FIELDS, "role")}
             row["training_allowed"] = raw["training_allowed"] == "true"
+            if "train_only" in raw:
+                if raw["train_only"] not in ("true", "false", ""):
+                    raise ValueError("invalid train_only column")
+                row["train_only"] = raw["train_only"] == "true"
             require_rights(row)
             read_image(resolve(root, row["file"]), row["sha256"])
             rows.append(row)

@@ -1,0 +1,44 @@
+{
+  "review_sha256": "92b68f3bae19aafd62b7999f0e652a96cd0bb5d7a6b19d8b4b6160f5b17791b2",
+  "matched": 12,
+  "artists": [
+    "Kasuga"
+  ],
+  "post_ids": {
+    "train": [
+      9944351,
+      3057576,
+      6987772,
+      8103738,
+      204634,
+      174733,
+      6986902,
+      2669751
+    ],
+    "val": [
+      4396044,
+      6985272
+    ],
+    "test": [
+      6723545,
+      2669757
+    ]
+  },
+  "manifest_sha256": "83819011dc21bff4a11a7718ac2107babdf080c3a9b5fc3eba81ea06b87d1f65",
+  "split_sha256": "8b032f45afd31f1adbd6faf61e06f69ae15cdac2e737da4625f3a6f18478e37d",
+  "domain": "artist",
+  "removed_exact": 0,
+  "counts": {
+    "train": {
+      "known": 131
+    },
+    "val": {
+      "unknown_val": 8,
+      "known": 24
+    },
+    "test": {
+      "unknown_test": 8,
+      "known": 28
+    }
+  }
+}

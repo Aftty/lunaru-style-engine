@@ -1,0 +1,87 @@
+{
+  "held_out_sha256": "c4377b5e4181e3e6d0589bfaf514b5b9a13e0521d12b2c01aed04521ba497a8e",
+  "known": 28,
+  "unknown": 8,
+  "before": {
+    "manifest_sha256": "56d94dfc7e61e769f0ded54398ea20a843548ecc4221dc9076c0fd0664ad1607",
+    "train_count": 63,
+    "top1_correct": 16,
+    "top5_correct": 25,
+    "known_accepted_correct": 11,
+    "known_accepted_wrong": 3,
+    "known_rejected": 14,
+    "unknown_rejected": 5,
+    "by_label": {
+      "Kasuga": {
+        "correct": 2,
+        "count": 2
+      },
+      "Katsukawa Shunshō": {
+        "correct": 3,
+        "count": 4
+      },
+      "Katsushika Hokusai": {
+        "correct": 0,
+        "count": 2
+      },
+      "Kitagawa Utamaro": {
+        "correct": 2,
+        "count": 7
+      },
+      "Suzuki Harunobu": {
+        "correct": 2,
+        "count": 3
+      },
+      "Torii Kiyonaga": {
+        "correct": 3,
+        "count": 4
+      },
+      "Utagawa Hiroshige": {
+        "correct": 4,
+        "count": 6
+      }
+    }
+  },
+  "after": {
+    "manifest_sha256": "83819011dc21bff4a11a7718ac2107babdf080c3a9b5fc3eba81ea06b87d1f65",
+    "train_count": 131,
+    "top1_correct": 19,
+    "top5_correct": 28,
+    "known_accepted_correct": 14,
+    "known_accepted_wrong": 5,
+    "known_rejected": 9,
+    "unknown_rejected": 3,
+    "by_label": {
+      "Kasuga": {
+        "correct": 2,
+        "count": 2
+      },
+      "Katsukawa Shunshō": {
+        "correct": 3,
+        "count": 4
+      },
+      "Katsushika Hokusai": {
+        "correct": 0,
+        "count": 2
+      },
+      "Kitagawa Utamaro": {
+        "correct": 2,
+        "count": 7
+      },
+      "Suzuki Harunobu": {
+        "correct": 3,
+        "count": 3
+      },
+      "Torii Kiyonaga": {
+        "correct": 4,
+        "count": 4
+      },
+      "Utagawa Hiroshige": {
+        "correct": 5,
+        "count": 6
+      }
+    }
+  },
+  "wrong_to_correct": 4,
+  "correct_to_wrong": 1
+}

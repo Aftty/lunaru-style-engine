@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from .data import resolve
+from .data import CMA_MANIFESTS, resolve
 from .gallery import check_corpus
 from .images import read_image
 
@@ -21,7 +21,6 @@ CMA_TITLES = {
     "1943.5": "모란 바구니",
     "1985.317": "간바라의 저녁 눈",
 }
-CMA_MANIFEST = "3049d4cb984e133e064c5523bbc19cf0531ce64a652c7803a7d8c01003ddbbc6"
 
 
 def preview(image, side, lossless=False):
@@ -50,7 +49,7 @@ def build(corpus, gallery, output, samples, thumbnails=False):
     examples = []
     works = (
         {r["sha256"]: r for part in corpus.parts.values() for r in part}
-        if corpus.id == CMA_MANIFEST
+        if corpus.id in CMA_MANIFESTS
         else {}
     )
     for path in samples:
@@ -74,7 +73,12 @@ def build(corpus, gallery, output, samples, thumbnails=False):
         return (ASSETS / name).read_text(encoding="utf-8")
 
     payload = json.dumps(
-        {"model": model, "pictures": pictures, "samples": examples},
+        {
+            "model": model,
+            "pictures": pictures,
+            "samples": examples,
+            "cma": corpus.id in CMA_MANIFESTS,
+        },
         ensure_ascii=False,
         allow_nan=False,
         separators=(",", ":"),
