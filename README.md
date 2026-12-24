@@ -8,7 +8,7 @@
 
 1. 새 HTML을 브라우저에서 열면 **작가 후보** 탭의 태그 검색과 원본 대조를 바로 쓸 수 있습니다. 파일 미리보기에서 작동하지 않으면 파일을 저장한 뒤 브라우저로 여세요. 검색 결과의 태그를 누르면 일반 등급(`rating:g`) 검색으로 이동합니다.
 2. **이미지 열기**에서 JPEG·PNG·WebP를 선택합니다. 등록 원본 12점과 파일이 같으면 **원본 일치**와 게시물 링크가 표시됩니다. 색감과 선화, 두 이미지 비교에는 작가 분류 모델이 필요 없습니다.
-3. 다른 그림은 [ONNX 모델](https://huggingface.co/DraconicDragon/Kaloscope-onnx/resolve/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0/kaloscope_2-0.onnx?download=true)을 받은 뒤 **모델 선택**에서 파일을 엽니다. 브라우저에서 734 MB 모델의 해시를 검증한 뒤 로컬 WASM으로 실행합니다. 메모리 여유가 있는 PC를 권장합니다. 탭을 닫으면 모델을 다시 선택해야 합니다.
+3. 다른 그림은 [GitHub 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)의 **Assets**에서 `kaloscope.onnx`를 내려받은 뒤 **모델 선택**에서 엽니다. 스튜디오는 이 파일 하나로 작동합니다. 734 MB 모델의 해시를 검증한 뒤 브라우저에서 로컬 WASM으로 실행합니다. 메모리 여유가 있는 PC를 권장합니다. 탭을 닫으면 모델을 다시 선택해야 합니다.
 4. **AI 추정**에서는 후보 수와 최소 점수를 조절할 수 있습니다. 원래 모델의 1위 태그가 목록에 없으면 보류합니다. 중간 순위가 비면 그 순위의 태그가 필터에서 제외된 것입니다. **결과 저장**으로 JSON을 내려받습니다.
 
 현재 스냅샷에서 검색 가능한 작가 태그는 39,984개이고 모델과 이름이 일치한 태그는 30,661개입니다. 등록 태그 수는 분류 정확도를 의미하지 않습니다. 후보 순위와 점수로 원작자를 확정할 수 없습니다. 외부 가중치는 별도로 제공되며 공개 모델 카드의 연구·교육용 안내와 [라이선스 검토](docs/REFERENCES.md)를 확인하세요.
@@ -27,7 +27,7 @@ python -m pytest -q
 
 ### Safebooru 스튜디오 만들기
 
-아래 명령은 Safebooru 태그 메타데이터, 공개 모델 파일과 브라우저 런타임을 받습니다. Git에 모델, 전체 태그 목록, 분석 이미지가 저장되지 않도록 `data/`와 `runs/`를 사용합니다. 40페이지 갱신에는 시간이 걸리고 실행일에 따라 태그 수가 달라집니다. `--pin`으로 필요한 작가 태그를 개별 확인할 수 있습니다.
+아래 명령은 Safebooru 태그 메타데이터, 공개 모델 파일과 브라우저 런타임을 받습니다. 개발 브랜치에 모델, 전체 태그 목록, 분석 이미지가 저장되지 않도록 `data/`와 `runs/`를 사용합니다. 40페이지 갱신에는 시간이 걸리고 실행일에 따라 태그 수가 달라집니다. `--pin`으로 필요한 작가 태그를 개별 확인할 수 있습니다.
 
 ```bash
 python scripts/safe_tags.py data/safe.json --pages 40 --pin utagawa_hiroshige
@@ -37,7 +37,9 @@ python scripts/safe_studio.py data/safe.json data/kaloscope/mapping.csv runs/saf
 lse safebooru data/safe.json illustration.png --models data/kaloscope --limit 5 --min-score 0.05
 ```
 
-`--with-model`을 생략하면 매핑표만 받습니다. CLI에서 `--models`를 생략하면 원본 일치가 없을 때 `model_required`로 보류합니다. HTML은 매핑표만 있어도 빌드할 수 있습니다. 학습용 작가 라벨 검증은 [데이터 규약](DATASET.md)을 따릅니다.
+이미 [GitHub 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)에서 `kaloscope.onnx`와 `mapping.csv`를 받았다면 두 파일을 `data/kaloscope/`에 넣고 위의 `fetch_kaloscope.py` 단계를 건너뛰세요. 비공개 저장소에 접근할 수 있는 계정으로 로그인해야 합니다. 릴리스에는 SHA256SUMS, Apache-2.0 전문과 원본 모델 카드가 함께 있습니다.
+
+`fetch_kaloscope.py`는 [Hugging Face 원본](https://huggingface.co/DraconicDragon/Kaloscope-onnx/tree/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0)을 사용하며 `--with-model`을 생략하면 매핑표만 받습니다. CLI에서 `--models`를 생략하면 원본 일치가 없을 때 `model_required`로 보류합니다. HTML은 매핑표만 있어도 빌드할 수 있습니다. 학습용 작가 라벨 검증은 [데이터 규약](DATASET.md)을 따릅니다.
 
 ### 기존 판화 갤러리와 스튜디오 만들기
 

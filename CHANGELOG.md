@@ -2,6 +2,7 @@
 
 ## 2.0.0.dev3
 
+- [Kaloscope 2.0 ONNX와 매핑표](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)를 별도 모델 릴리스로 제공합니다.
 - [Safebooru 작가 태그 스튜디오](reports/DEV3.md)와 CLI, 신규 학습 원장용 작가 태그 검사 옵션을 추가했습니다.
 - 원본 일치와 AI 추정을 구분합니다. Kaloscope 2.0 ONNX를 선택하면 CPU 또는 브라우저 WASM에서 추론합니다.
 - 외부 모델 및 매핑표 해시 검증, 순위 보존, 태그 검색과 복사, 일반 등급 링크와 JSON 저장을 검증했습니다.

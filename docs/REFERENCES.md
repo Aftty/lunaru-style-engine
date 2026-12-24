@@ -1,12 +1,12 @@
 # 참고 프로젝트 분석 및 저작권 검토
 
-아래 기존 판화 실험의 참고 조사는 카드, 라이선스, 설정 파일, 추론 소스의 정적 검토입니다. 아래 링크는 확인한 리비전을 가리킵니다. 참고 모델의 체크포인트, CSV, 제3자 이미지 파일, 기존 Lunaru 소스는 LSE에 포함하지 않았습니다. dev3에서는 별도 연구용 추론 경로를 추가했습니다. 공개 모델 카드의 성능 수치는 재현하지 않았습니다.
+아래 기존 판화 실험의 참고 조사는 카드, 라이선스, 설정 파일, 추론 소스의 정적 검토입니다. 아래 링크는 확인한 리비전을 가리킵니다. 참고 모델의 체크포인트, CSV, 제3자 이미지 파일, 기존 Lunaru 소스는 LSE 코드 번들에 포함하지 않았습니다. dev3에서는 별도 연구용 추론 경로를 추가했습니다. 공개 모델 카드의 성능 수치는 재현하지 않았습니다.
 
 ## dev3에서 적용한 부분
 
 [DraconicDragon Space의 구현](https://huggingface.co/spaces/DraconicDragon/Kaloscope-artist-style-classifier/blob/ed9487a6578696d0a913d9d193451eb613b806d0/app.py)을 검토했습니다. 모델별 `class_id,class_name` 매핑, 전체 softmax 뒤 상위 후보와 하한 선택, 태그 복사 및 JSON 저장을 참고했습니다. [전처리 설정](https://huggingface.co/spaces/DraconicDragon/Kaloscope-artist-style-classifier/blob/ed9487a6578696d0a913d9d193451eb613b806d0/lsnet/lsnet_artist.py)의 0.9 크롭 비율을 사용하되 투명도, 방향 보정과 극단적인 종횡비 처리를 명시적으로 구현했습니다. Space로 이미지나 URL을 전송하지 않습니다.
 
-LSE는 [고정한 ONNX 변환본과 CSV](https://huggingface.co/DraconicDragon/Kaloscope-onnx/tree/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0)를 선택적으로 읽습니다. 카드의 Apache-2.0 표기와 연구·교육용 안내를 고려해 로컬 연구용으로 한정했습니다. 원 학습 그림에 대한 개별 허가까지 확인한 것은 아닙니다. 외부 모델의 결과를 학습에 사용하지 않았고 가중치도 재배포하지 않습니다. 생성한 HTML에는 Safebooru에서 일치한 클래스명과 원래 출력 위치를 연결한 변환 정보, ONNX Runtime Web 1.23.2 WASM 및 [제3자 고지](../web/licenses/runtime-and-mapping.txt)가 들어갑니다. DINOv3, 외부 Python 코드 및 체크포인트는 번들에 없습니다.
+LSE는 [고정한 ONNX 변환본과 CSV](https://huggingface.co/DraconicDragon/Kaloscope-onnx/tree/9943edc1c2baaa6b496e1e71be8f161cb7be8252/v2.0)를 선택적으로 읽습니다. 카드의 Apache-2.0 표기와 연구·교육용 안내를 고려해 로컬 연구용으로 한정했습니다. 원 학습 그림에 대한 개별 허가까지 확인한 것은 아닙니다. 외부 모델의 결과는 학습에 사용하지 않았습니다. [별도 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)에 ONNX와 CSV를 파일명만 바꿔 저장하고 원본 모델 카드 2종, Apache-2.0 전문, 출처 고지와 SHA-256 목록을 첨부했습니다. 생성한 HTML에는 Safebooru에서 일치한 클래스명과 원래 출력 위치를 연결한 변환 정보, ONNX Runtime Web 1.23.2 WASM 및 [제3자 고지](../web/licenses/runtime-and-mapping.txt)가 들어갑니다. DINOv3, 외부 Python 코드 및 체크포인트는 번들에 없습니다.
 
 ## Lunaru의 연동 지점
 
