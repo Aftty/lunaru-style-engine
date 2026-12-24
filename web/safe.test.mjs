@@ -27,6 +27,7 @@ try {
   )
   await page.goto("http://localhost/")
   const summary = { chromium: browser.version(), requests, errors, exact: 0 }
+  const dan = await page.evaluate(() => safe.source === "https://danbooru.donmai.us/tags")
   const capture = async (name) => {
     if (screens) await page.screenshot({ path: join(screens, name + ".png"), fullPage: true })
   }
@@ -38,12 +39,23 @@ try {
       if (width === 390) await capture("mobile")
     }
   }
+  if (dan) {
+    const alias = await page.evaluate(() => Object.entries(safe.aliases)[0])
+    if (alias) {
+      await page.fill("#tagQuery", alias[0])
+      const tags = await page.locator("#tagList a").allTextContents()
+      assert.equal(tags[0], alias[1])
+      assert.equal(new Set(tags).size, tags.length)
+    }
+  }
   await page.fill("#tagQuery", "kasuga_(kasuga39)")
   assert.equal(await page.locator("#tagList a").first().textContent(), "kasuga_(kasuga39)")
+  const url = new URL(await page.locator("#tagList a").first().getAttribute("href"))
   assert.equal(
-    new URL(await page.locator("#tagList a").first().getAttribute("href")).searchParams.get("tags"),
-    "kasuga_(kasuga39) rating:g",
+    url.href.split("?")[0],
+    dan ? "https://danbooru.donmai.us/posts" : "https://safebooru.donmai.us/posts",
   )
+  assert.equal(url.searchParams.get("tags"), "kasuga_(kasuga39) rating:g")
   // Intercept only in this isolated test context. Never write the system clipboard.
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -67,6 +79,7 @@ try {
     const result = await page.evaluate(() => current.result)
     assert.equal(result.status, "exact_post")
     assert.equal(result.candidates[0].post_id, post.post_id)
+    assert.equal(result.candidates[0].post_url, post.url)
     assert.equal(result.candidates[0].tag_id, 1433142)
     assert.ok(!("score" in result.candidates[0]))
     summary.exact++
@@ -88,7 +101,9 @@ try {
   })
   await page.waitForFunction(() => document.querySelector("#modelState").textContent.includes("크기"))
   if (weights && weights !== "-") {
-    const { reference } = JSON.parse(await readFile("reports/dev3-cpu.json", "utf8"))
+    const { reference } = JSON.parse(
+      await readFile(dan ? "reports/dev4-cpu.json" : "reports/dev3-cpu.json", "utf8"),
+    )
     summary.cpu_diffs = {}
     async function compareCPU(name) {
       const actual = await page.evaluate(() => {
@@ -109,6 +124,7 @@ try {
     summary.session_ms = Math.round(performance.now() - start)
     await page.waitForFunction(() => current.result.status !== "running", null, { timeout: 90000 })
     summary.printReason = await page.evaluate(() => current.result.reason)
+    if (dan && reference["1948.306.jpg"].print_guard) assert.equal(summary.printReason, "print_reference")
     assert.ok(await page.evaluate(() => !!current.logits))
     await compareCPU("1948.306.jpg")
     // A re-encoded PNG must go through the model, not the exact-post lookup.
@@ -129,14 +145,23 @@ try {
     summary.warm_image_ms = Math.round(performance.now() - t)
     assert.ok(await page.evaluate(() => !!current.logits), await page.locator("#modelState").textContent())
     await compareCPU("9944351.png")
-    assert.equal(await page.evaluate(() => current.result.candidates[0]?.tag), "kasuga_(kasuga39)")
+    if (dan) await page.selectOption("#cutoff", "0")
+    const top = await page.evaluate(() => current.result.candidates[0])
+    assert.equal(top.tag, "kasuga_(kasuga39)")
     await page.selectOption("#cutoff", "0.25")
-    assert.equal(await page.evaluate(() => current.result.reason), "no_clear_match")
+    assert.equal(
+      await page.evaluate(() => current.result.reason),
+      top.score >= 0.25 ? null : "no_clear_match",
+    )
     await page.selectOption("#cutoff", "0")
     const dl = page.waitForEvent("download")
     await page.click("#save")
     const exported = JSON.parse(await readFile(await (await dl).path(), "utf8"))
-    assert.equal(exported.score_type, "softmax_not_authorship_probability")
+    assert.equal(
+      exported.score_type,
+      dan ? "artist_softmax_not_authorship_probability" : "softmax_not_authorship_probability",
+    )
+    if (dan) assert.equal(exported.views, 2)
     assert.equal(exported.candidates[0].class_id, 14315)
     assert.equal(exported.candidates[0].tag_id, 1433142)
     assert.equal(exported.candidates[0].tag, "kasuga_(kasuga39)")

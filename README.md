@@ -1,17 +1,17 @@
 # Lunaru Style Engine · 2.0 개발판
 
-**2.0.0.dev3**의 일러스트 분석은 [Safebooru 작가 태그](https://safebooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count)를 기준으로 합니다. 태그를 검색·복사하고 원본 게시물을 대조하거나 연구용 [Kaloscope 2.0](https://huggingface.co/DraconicDragon/Kaloscope-onnx)으로 후보를 추정할 수 있습니다. 분석 과정에서 그림이나 파일 해시를 외부로 보내지 않습니다.
+**2.0.0.dev4**는 [Danbooru 작가 태그](https://danbooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count)와 활성 별칭으로 작가 후보를 정리합니다. 태그를 검색·복사하고 원본 게시물을 대조하거나 연구용 [Kaloscope 2.0](https://huggingface.co/DraconicDragon/Kaloscope-onnx)으로 후보를 추정할 수 있습니다. 분석 과정에서 그림이나 파일 해시를 외부로 보내지 않습니다.
 
-[실측 보고서](reports/DEV3.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
+[실측 보고서](reports/DEV4.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
 
 ## 일러스트 스튜디오 사용법
 
-1. 새 HTML을 브라우저에서 열면 **작가 후보** 탭의 태그 검색과 원본 대조를 바로 쓸 수 있습니다. 파일 미리보기에서 작동하지 않으면 파일을 저장한 뒤 브라우저로 여세요. 검색 결과의 태그를 누르면 일반 등급(`rating:g`) 검색으로 이동합니다.
+1. [Danbooru 개발판](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)에서 `Lunaru-Danbooru-dev4.zip`을 내려받고 압축을 푸세요. 안의 HTML을 브라우저에서 열면 **작가 후보** 탭의 태그 검색과 원본 대조를 바로 쓸 수 있습니다. 파일 미리보기에서 작동하지 않으면 파일을 저장한 뒤 브라우저로 여세요. 검색 결과의 태그를 누르면 일반 등급(`rating:g`) 검색으로 이동합니다.
 2. **이미지 열기**에서 JPEG·PNG·WebP를 선택합니다. 등록 원본 12점과 파일이 같으면 **원본 일치**와 게시물 링크가 표시됩니다. 색감과 선화, 두 이미지 비교에는 작가 분류 모델이 필요 없습니다.
 3. 다른 그림은 [GitHub 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)의 **Assets**에서 `kaloscope.onnx`를 내려받은 뒤 **모델 선택**에서 엽니다. 스튜디오는 이 파일 하나로 작동합니다. 734 MB 모델의 해시를 검증한 뒤 브라우저에서 로컬 WASM으로 실행합니다. 메모리 여유가 있는 PC를 권장합니다. 탭을 닫으면 모델을 다시 선택해야 합니다.
-4. **AI 추정**에서는 후보 수와 최소 점수를 조절할 수 있습니다. 원래 모델의 1위 태그가 목록에 없으면 보류합니다. 중간 순위가 비면 그 순위의 태그가 필터에서 제외된 것입니다. **결과 저장**으로 JSON을 내려받습니다.
+4. **AI 추정**에서는 후보 수와 최소 점수를 조절할 수 있습니다. 중앙부와 전체 그림을 분석해 별칭을 합산합니다. 1위가 미확인 태그이거나 학습한 판화 표본과 매우 유사하면 보류합니다. 중간 순위가 비면 그 순위의 태그가 필터에서 제외된 것입니다. **결과 저장**으로 JSON을 내려받습니다.
 
-현재 스냅샷에서 검색 가능한 작가 태그는 39,984개이고 모델과 이름이 일치한 태그는 30,661개입니다. 등록 태그 수는 분류 정확도를 의미하지 않습니다. 후보 순위와 점수로 원작자를 확정할 수 없습니다. 외부 가중치는 별도로 제공되며 공개 모델 카드의 연구·교육용 안내와 [라이선스 검토](docs/REFERENCES.md)를 확인하세요.
+작가 태그 89,978개와 별칭 7,121개를 검색할 수 있습니다. Kaloscope의 39,261개 출력 중 39,061개를 서로 다른 작가 태그 39,027개로 연결했습니다. 등록 태그 수는 분류 정확도를 의미하지 않습니다. 후보 순위와 점수로 원작자를 확정할 수 없습니다. 외부 가중치는 별도로 제공되며 공개 모델 카드의 연구·교육용 안내와 [라이선스 검토](docs/REFERENCES.md)를 확인하세요.
 
 ## 설치와 재현
 
@@ -25,7 +25,20 @@ python -m pip install -c requirements-tested.txt -e '.[test,export,transfer]'
 python -m pytest -q
 ```
 
-### Safebooru 스튜디오 만들기
+### Danbooru 모드
+
+[개발판 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)의 `danbooru.json`을 `data/`에, [기존 모델 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)의 `kaloscope.onnx`와 `mapping.csv`를 `data/kaloscope/`에 둡니다. 이미 받은 기초 모델은 다시 받을 필요가 없습니다.
+
+```bash
+lse danbooru data/danbooru.json illustration.png --models data/kaloscope --limit 5 --min-score 0.05
+npm --prefix web ci --ignore-scripts
+python scripts/safe_studio.py --danbooru data/danbooru.json data/kaloscope/mapping.csv runs/dan.studio.html
+python scripts/export_artist.py data/danbooru.json data/kaloscope/mapping.csv runs/artist-head.onnx
+```
+
+스튜디오에는 작가 태그와 판화 판별기가 들어 있습니다. 별도 `artist-head.onnx`는 모델 출력을 처리하는 개발자용 파일입니다. 스튜디오의 **모델 선택**에는 `kaloscope.onnx`를 넣으세요. 태그 갱신과 판화 판별기 학습은 [재현 절차](reports/DEV4.md)를 따릅니다.
+
+### 이전 Safebooru 스튜디오 만들기
 
 아래 명령은 Safebooru 태그 메타데이터, 공개 모델 파일과 브라우저 런타임을 받습니다. 개발 브랜치에 모델, 전체 태그 목록, 분석 이미지가 저장되지 않도록 `data/`와 `runs/`를 사용합니다. 40페이지 갱신에는 시간이 걸리고 실행일에 따라 태그 수가 달라집니다. `--pin`으로 필요한 작가 태그를 개별 확인할 수 있습니다.
 

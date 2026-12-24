@@ -5,13 +5,16 @@ import csv
 import json
 from pathlib import Path
 
+from lse import artist, safebooru
 from lse.data import FIELDS, Corpus, require_rights, resolve
 from lse.images import read_image
 from lse.safebooru import registry
 
 
-def prepare(ledger, tags=None):
-    index = registry(tags) if tags else None
+def prepare(ledger, tags=None, *, danbooru=False):
+    index = (
+        registry(tags, artist.HOST if danbooru else safebooru.HOST) if tags else None
+    )
     root = ledger.resolve().parent
     rows = []
     with ledger.open(encoding="utf-8-sig", newline="") as stream:
@@ -24,6 +27,12 @@ def prepare(ledger, tags=None):
                 row["train_only"] = raw["train_only"] == "true"
             require_rights(row)
             if index:
+                if danbooru:
+                    row["label"] = index["aliases"].get(row["label"], row["label"])
+                    if row["label"] not in index["tags"]:
+                        raise ValueError(
+                            "expected verified Danbooru artist tag in label"
+                        )
                 if row["label"] not in index["tags"]:
                     raise ValueError("expected exact Safebooru artist tag in label")
                 row["tag_id"] = index["tags"][row["label"]]
@@ -55,10 +64,21 @@ def prepare(ledger, tags=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("ledger", type=Path)
-    cli.add_argument(
+    group = cli.add_mutually_exclusive_group()
+    group.add_argument("--danbooru-tags", type=Path)
+    group.add_argument(
         "--safebooru-tags",
         type=Path,
         help="require exact Safebooru artist labels in this reviewed CSV",
     )
     args = cli.parse_args()
-    print(json.dumps(prepare(args.ledger, args.safebooru_tags), indent=2))
+    print(
+        json.dumps(
+            prepare(
+                args.ledger,
+                args.safebooru_tags or args.danbooru_tags,
+                danbooru=bool(args.danbooru_tags),
+            ),
+            indent=2,
+        )
+    )

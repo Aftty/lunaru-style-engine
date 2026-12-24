@@ -12,11 +12,18 @@ from .visual import describe
 
 
 def run(args):
-    if args.command == "safebooru":
+    if args.command in ("danbooru", "safebooru"):
+        from . import artist, safebooru
         from .safebooru import analyze, registry
 
         return analyze(
-            args.image, registry(args.tags), args.models, args.limit, args.min_score
+            args.image,
+            registry(
+                args.tags, artist.HOST if args.command == "danbooru" else safebooru.HOST
+            ),
+            args.models,
+            args.limit,
+            args.min_score,
         )
     if args.command == "describe":
         return {
@@ -109,19 +116,17 @@ def main():
     )
     sub.add_argument("gallery", type=Path)
     sub.add_argument("output", type=Path)
-    sub = cmds.add_parser(
-        "safebooru",
-        help="Resolve exact Safebooru posts or rank verified artist tags locally",
-    )
-    sub.add_argument("tags", type=Path)
-    sub.add_argument("image", type=Path)
-    sub.add_argument(
-        "--models",
-        type=Path,
-        help="directory with pinned Kaloscope 2.0 files for research",
-    )
-    sub.add_argument("--limit", type=int, default=5)
-    sub.add_argument("--min-score", type=float, default=0.05)
+    for site in ("danbooru", "safebooru"):
+        sub = cmds.add_parser(site, help=f"Rank {site} artist tags locally")
+        sub.add_argument("tags", type=Path)
+        sub.add_argument("image", type=Path)
+        sub.add_argument(
+            "--models",
+            type=Path,
+            help="directory with pinned Kaloscope 2.0 files for research",
+        )
+        sub.add_argument("--limit", type=int, default=5)
+        sub.add_argument("--min-score", type=float, default=0.05)
     sub = cmds.add_parser("match", help="rank similar works and artist candidates")
     sub.add_argument("gallery", type=Path)
     sub.add_argument("image", type=Path)

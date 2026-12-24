@@ -25,17 +25,32 @@ self.onmessage = async ({ data }) => {
       self.postMessage({ ready: true })
       return
     }
-    const tensor = new self.Tensor("float32", data.pixels, [1, 3, 448, 448])
-    const outputs = await session.run({ [session.inputNames[0]]: tensor })
-    const result = outputs[session.outputNames[0]]
-    if (
-      result.dims.length !== 2 ||
-      result.dims[0] !== 1 ||
-      result.dims[1] !== 39261 ||
-      !result.data.every(Number.isFinite)
-    )
-      throw Error("모델 출력이 올바르지 않습니다.")
-    const scores = result.data.slice()
+    async function predict(pixels) {
+      const tensor = new self.Tensor("float32", pixels, [1, 3, 448, 448])
+      const outputs = await session.run({ [session.inputNames[0]]: tensor })
+      const result = outputs[session.outputNames[0]]
+      if (
+        result.dims.length !== 2 ||
+        result.dims[0] !== 1 ||
+        result.dims[1] !== 39261 ||
+        !result.data.every(Number.isFinite)
+      )
+        throw Error("모델 출력이 올바르지 않습니다.")
+      return result.data.slice()
+    }
+    function softmax(logits) {
+      const peak = logits.reduce((a, b) => Math.max(a, b), -Infinity)
+      const values = Float64Array.from(logits, (x) => Math.exp(x - peak))
+      const sum = values.reduce((a, b) => a + b, 0)
+      return values.map((v) => v / sum)
+    }
+    let scores = await predict(data.pixels)
+    if (data.fullPixels) {
+      // Run the two frames sequentially to keep the peak allocation low.
+      const center = softmax(scores)
+      const full = softmax(await predict(data.fullPixels))
+      scores = center.map((p, i) => Math.log(Math.max(Number.MIN_VALUE, (p + full[i]) / 2)))
+    }
     self.postMessage({ scores, serial: data.serial }, [scores.buffer])
   } catch (err) {
     self.postMessage({ error: String(err.message || err).slice(0, 180) })

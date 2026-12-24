@@ -1,5 +1,11 @@
 # 변경 이력
 
+## 2.0.0.dev4
+
+- [Danbooru 작가 태그 모델과 오프라인 스튜디오](https://github.com/Aftty/lunaru-style-engine/releases/tag/lse-danbooru-dev4)를 추가했습니다. 기존 Safebooru 명령은 유지합니다.
+- 두 화면의 전체 점수를 평균하고 활성 별칭을 합친 뒤 순위를 계산합니다. 학습 CSV에서도 같은 작가의 별칭을 분할 전에 통합합니다.
+- CC0 판화 123점으로 판화 오탐을 줄이는 판별기를 만들고, 두 작가의 29점 및 별도 판화 34점으로 [비교 평가](reports/DEV4.md)했습니다.
+
 ## 2.0.0.dev3
 
 - [Kaloscope 2.0 ONNX와 매핑표](https://github.com/Aftty/lunaru-style-engine/releases/tag/kaloscope-v2.0-onnx)를 별도 모델 릴리스로 제공합니다.

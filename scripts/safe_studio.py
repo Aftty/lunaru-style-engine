@@ -7,7 +7,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from lse import __version__
+from lse import __version__, artist, safebooru
 from lse.bundle import ASSETS
 from lse.kaloscope import MODEL_SHA256, load_labels
 from lse.safebooru import VERIFIED, registry
@@ -33,10 +33,10 @@ def source(file):
     return (ASSETS / file).read_text(encoding="utf-8")
 
 
-def build(tags, mapping, output):
-    index = registry(tags)
+def build(tags, mapping, output, danbooru=False):
+    index = registry(tags, artist.HOST if danbooru else safebooru.HOST)
     labels = load_labels(mapping)
-    classes = [name if name in index["tags"] else None for name in labels]
+    classes = artist.class_tags(index, labels)
     if classes[14315] != VERIFIED["tag"]:
         raise ValueError("recheck pinned artist class")
     safe = {
@@ -56,6 +56,12 @@ def build(tags, mapping, output):
         separators=(",", ":"),
     ).replace("<", "\\u003c")
     notices = (WEB / "licenses/runtime-and-mapping.txt").read_text(encoding="utf-8")
+    if danbooru:
+        notices = (
+            "Artist tag and alias metadata from https://danbooru.donmai.us/ (tags, tag_aliases). "
+            "LSE groups model outputs by active Danbooru artist tags. "
+            "This does not grant rights to any posted artwork.\n\n" + notices
+        )
     page = source("index.html").replace(
         "script-src 'unsafe-inline';",
         "script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob:;",
@@ -91,5 +97,8 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     for arg in ["tags", "mapping", "output"]:
         cli.add_argument(arg, type=Path)
+    cli.add_argument("--danbooru", action="store_true")
     args = cli.parse_args()
-    print(json.dumps(build(args.tags, args.mapping, args.output), indent=2))
+    print(
+        json.dumps(build(args.tags, args.mapping, args.output, args.danbooru), indent=2)
+    )

@@ -1,6 +1,9 @@
-// The tag ID belongs to Safebooru. Class IDs address the original model only.
+// A site tag ID and a model class ID are separate identifiers.
+const danbooru = safe.source === "https://danbooru.donmai.us/tags"
+const site = danbooru ? "Danbooru" : "Safebooru"
 const tagIndex = new Map(Object.entries(safe.tags))
-const safeNames = [...tagIndex.keys()]
+const tagAliases = new Map(danbooru ? Object.entries(safe.aliases) : [])
+const safeNames = [...tagIndex.keys(), ...tagAliases.keys()]
 let runner,
   loaded = false,
   serial = 0,
@@ -11,7 +14,7 @@ function unitDescriptor(raw) {
   return raw.map((x) => x / n)
 }
 function tagRecord(tag) {
-  const url = new URL("https://safebooru.donmai.us/posts")
+  const url = new URL(danbooru ? "https://danbooru.donmai.us/posts" : "https://safebooru.donmai.us/posts")
   url.searchParams.set("tags", tag + " rating:g")
   return { tag, tag_id: tagIndex.get(tag), url: url.href }
 }
@@ -42,7 +45,7 @@ function tagLine(entry) {
   a.href = entry.url
   a.rel = "noopener noreferrer"
   a.target = "_blank"
-  a.title = "Safebooru 일반 등급 검색"
+  a.title = site + " 일반 등급 검색"
   if (entry.rank) div.append(el("span", String(entry.rank), "rank"))
   div.append(a)
   if (entry.score !== undefined) div.append(el("span", entry.score.toFixed(4), "metric"))
@@ -60,6 +63,7 @@ function safeRanks(r) {
       low_information: "중앙부의 색 변화가 적거나 이미지가 너무 작습니다.",
       model_required: "일치하는 등록 원본이 없습니다. AI 추정을 사용하려면 아래에서 모델을 선택하세요.",
       no_clear_match: "최소 점수를 충족하는 뚜렷한 1순위가 없습니다.",
+      print_reference: "판화 학습 표본과 시각적 특징이 비슷해 현대 작가 추천을 보류했습니다.",
       unverified_top_tag: "모델 1순위가 현재 작가 태그 목록에 없어 보류했습니다.",
       failed: "모델이 실행을 중단했습니다. 메모리와 브라우저 지원 여부를 확인하세요.",
       unsupported: "파일 해시를 확인할 수 없습니다. 보안 컨텍스트를 지원하는 브라우저에서 열어 주세요.",
@@ -67,7 +71,9 @@ function safeRanks(r) {
     }[r.reason] ||
     (r.status === "exact_post"
       ? "파일의 SHA-256이 일치한 게시물의 작가 태그입니다."
-      : "Safebooru 목록과 일치한 후보입니다. 숫자는 전체 모델의 원래 순위와 점수입니다.")
+      : danbooru
+        ? "중앙부와 전체 그림의 점수를 평균하고, 같은 작가의 별칭을 Danbooru 공식 태그로 합친 순위입니다."
+        : "Safebooru 목록과 일치한 후보입니다. 숫자는 전체 모델의 원래 순위와 점수입니다.")
   $("candidates").replaceChildren(...r.candidates.map(tagLine))
   $("basis").replaceChildren()
   if (r.status === "ranked" && r.candidates.some((entry, i) => entry.rank !== i + 1))
@@ -82,42 +88,75 @@ function safeRanks(r) {
   }
   $("save").disabled = r.status === "running"
 }
+function artistScores(values, peak, total) {
+  const artists = new Map()
+  // Iterate in class order so class_ids stay sorted and a tied group keeps the first ID.
+  values.forEach((logit, id) => {
+    const tag = safe.classes[id]
+    // Unknown classes must compete independently, even if they all have a null name.
+    const key = tag ?? id
+    const score = Math.exp(logit - peak) / total
+    const entry = artists.get(key)
+    if (!entry) {
+      artists.set(key, { tag, class_id: id, score })
+      return
+    }
+    entry.class_ids ??= [entry.class_id]
+    entry.class_ids.push(id)
+    entry.score += score
+    if (logit > values[entry.class_id]) entry.class_id = id
+  })
+  return [...artists.values()].sort((a, b) => b.score - a.score)
+}
 function applyScores() {
   if (!current?.logits) return
   const r = current.result,
     values = current.logits
   const limit = Number($("topk").value),
     min = Number($("cutoff").value)
-  const ids = Array.from(values.keys()).sort((a, b) => values[b] - values[a])
-  const peak = values[ids[0]],
+  const peak = values.reduce((a, b) => Math.max(a, b), -Infinity),
     total = values.reduce((n, v) => n + Math.exp(v - peak), 0)
-  const tags = safe.classes
   Object.assign(r, {
     status: "unknown",
     reason: "no_clear_match",
-    score_type: "softmax_not_authorship_probability",
+    score_type: danbooru ? "artist_softmax_not_authorship_probability" : "softmax_not_authorship_probability",
     model: "Kaloscope 2.0 ONNX",
     limit,
     min_score: min,
     candidates: [],
   })
-  if (peak - values[ids[1]] > 1e-7 && 1 / total >= min) {
-    if (!tags[ids[0]]) r.reason = "unverified_top_tag"
-    else {
-      r.status = "ranked"
-      r.reason = null
-      ids.slice(0, limit).forEach((i, k) => {
-        const score = Math.exp(values[i] - peak) / total
-        if (tags[i] && score >= min)
-          r.candidates.push({ ...tagRecord(tags[i]), class_id: i, rank: k + 1, score })
-      })
+  let rows
+  if (danbooru) {
+    r.views = 2
+    if (safe.print_guard?.vectors.some((x) => dot(current.vector, x) >= safe.print_guard.threshold)) {
+      r.reason = "print_reference"
+      return safeRanks(r)
     }
+    rows = artistScores(values, peak, total)
+    if (rows.length > 1 && rows[0].score - rows[1].score <= 1e-7) return safeRanks(r)
+  } else {
+    const ids = Array.from(values.keys()).sort((a, b) => values[b] - values[a])
+    if (peak - values[ids[1]] <= 1e-7) return safeRanks(r)
+    rows = ids.slice(0, limit).map((id) => ({
+      tag: safe.classes[id],
+      class_id: id,
+      score: Math.exp(values[id] - peak) / total,
+    }))
+  }
+  if (rows[0].score < min) return safeRanks(r)
+  if (!rows[0].tag) r.reason = "unverified_top_tag"
+  else {
+    r.status = "ranked"
+    r.reason = null
+    rows.slice(0, limit).forEach((row, k) => {
+      if (row.tag && row.score >= min) r.candidates.push({ ...tagRecord(row.tag), ...row, rank: k + 1 })
+    })
   }
   safeRanks(r)
 }
 function runSafe(data) {
   if (!loaded || !data || !["model_required", "failed"].includes(data.result.reason)) return
-  if (!data.tensor) {
+  if (!data.tensor || (danbooru && !data.fullTensor)) {
     data.result.reason = "no_clear_match"
     safeRanks(data.result)
     return
@@ -125,7 +164,7 @@ function runSafe(data) {
   data.job = ++serial
   Object.assign(data.result, { status: "running", reason: "computing", candidates: [] })
   safeRanks(data.result)
-  runner.postMessage({ pixels: data.tensor, serial })
+  runner.postMessage({ pixels: data.tensor, fullPixels: data.fullTensor, serial })
 }
 function unload(message, failed = false) {
   runner?.terminate()
@@ -188,17 +227,20 @@ function loadModel(file) {
 }
 function searchTags() {
   const term = $("tagQuery").value.trim().toLowerCase().replace(/\s+/g, "_")
-  const names = term
+  const matches = term
     ? safeNames
         .filter((n) => n.includes(term))
         .sort((a, b) => Number(b.startsWith(term)) - Number(a.startsWith(term)) || a.length - b.length)
     : []
+  const names = [...new Set(matches.map((n) => tagAliases.get(n) ?? n))]
   $("tagList").replaceChildren(...names.slice(0, 8).map((t) => tagLine(tagRecord(t))))
   $("tagCount").textContent = term
     ? "검색 결과 " + names.length.toLocaleString("ko") + "개" + (names.length > 8 ? " · 첫 8개 표시" : "")
     : "작가 태그 " +
       tagIndex.size.toLocaleString("ko") +
-      "개 · 모델과 일치 " +
+      (danbooru
+        ? "개 · 별칭 " + tagAliases.size.toLocaleString("ko") + "개 · 연결된 출력 "
+        : "개 · 모델과 일치 ") +
       safe.classes.filter(Boolean).length.toLocaleString("ko") +
       "개"
 }
@@ -209,14 +251,15 @@ $("weights").onchange = (e) => {
 }
 $("cutoff").onchange = $("topk").onchange = applyScores
 $("tagQuery").oninput = searchTags
-$("about").textContent = "Lunaru · Safebooru " + safe.checked_utc
+$("about").textContent = "Lunaru · " + site + " " + safe.checked_utc
+if (danbooru) $("tagLabel").textContent = "Danbooru 작가 태그·별칭 검색"
 $("warning").textContent =
   "태그와 점수만으로 원작자를 확인할 수 없습니다. 외부 링크는 직접 누를 때만 열립니다."
 $("modelState").textContent = "AI 추정에 사용할 로컬 파일을 선택하세요."
 $("pairIntro").textContent = "두 번째 이미지를 열어 색감과 선의 특징을 비교하세요."
 $("intro").textContent = "이미지를 열면 분석을 시작합니다."
 $("intro").hidden = true
-$("status").textContent = "Safebooru"
+$("status").textContent = site
 $("reason").textContent =
   "이미지를 열면 등록 원본 " +
   safe.exact.posts.length +

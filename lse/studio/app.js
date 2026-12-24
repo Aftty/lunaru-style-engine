@@ -319,7 +319,10 @@ async function openPicture(item, pair = false) {
     }
     if (pair && current) compare(data)
     else {
-      if (safe && data.result.reason === "model_required") data.tensor = prepareKaloscope(pixels)
+      if (safe && data.result.reason === "model_required") {
+        data.tensor = prepareKaloscope(pixels)
+        if (danbooru && data.tensor) data.fullTensor = prepareKaloscope(pixels, true)
+      }
       render(data)
       if (safe) runSafe(data)
     }

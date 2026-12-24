@@ -5,7 +5,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
-from . import __version__
+from . import __version__, artist
 from .images import read_image
 from .kaloscope import Kaloscope
 from .visual import describe
@@ -25,14 +25,18 @@ def valid_name(name):
     )
 
 
-def tag_url(name):
-    return HOST + "/posts?tags=" + quote(name, safe="") + "+rating%3Ag"
+def tag_url(name, host=HOST):
+    return host + "/posts?tags=" + quote(name, safe="") + "+rating%3Ag"
 
 
-def registry(path):
+def registry(path, host=HOST):
     index = json.loads(path.read_bytes())
-    if not isinstance(index, dict) or index.get("source") != HOST + "/tags":
-        raise ValueError("expected a Safebooru artist tag snapshot")
+    if (
+        host not in (artist.HOST, HOST)
+        or not isinstance(index, dict)
+        or index.get("source") != host + "/tags"
+    ):
+        raise ValueError(f"expected artist tag snapshot from {host}")
     if not isinstance(index.get("checked_utc"), str):
         raise TypeError("missing snapshot date")
     date.fromisoformat(index["checked_utc"])
@@ -45,12 +49,16 @@ def registry(path):
     if len(set(tags.values())) != len(tags):
         raise ValueError("duplicate tag ID")
     if tags.get(VERIFIED["tag"]) != VERIFIED["tag_id"]:
-        raise ValueError("recheck pinned artist against Safebooru")
+        raise ValueError("recheck pinned artist against source")
+    if host == artist.HOST:
+        artist.validate(index, valid_name)
+    elif "aliases" in index or "print_guard" in index:
+        raise ValueError("unexpected Danbooru data in Safebooru snapshot")
     return index
 
 
-def candidate(tag, tags):
-    return {"tag": tag, "tag_id": tags[tag], "url": tag_url(tag)}
+def candidate(tag, tags, host=HOST):
+    return {"tag": tag, "tag_id": tags[tag], "url": tag_url(tag, host)}
 
 
 def resolve_ranks(rows, tags):
@@ -72,7 +80,9 @@ def analyze(image: Path, index, models=None, limit=5, min_score=0.05):
     if type(limit) is not int or not 1 <= limit <= 25 or not 0 <= min_score <= 1:
         raise ValueError("invalid limit or score cutoff")
     rgb, digest = read_image(image)
-    visual = describe(rgb).report
+    features = describe(rgb)
+    visual = features.report
+    dan = index["source"] == artist.SOURCE
     tags = index["tags"]
     result = {
         "engine": __version__,
@@ -93,7 +103,7 @@ def analyze(image: Path, index, models=None, limit=5, min_score=0.05):
                 status="exact_post",
                 candidates=[
                     dict(
-                        candidate(VERIFIED["tag"], tags),
+                        candidate(VERIFIED["tag"], tags, artist.HOST if dan else HOST),
                         post_id=post["post_id"],
                         post_url=post["url"],
                     )
@@ -104,13 +114,27 @@ def analyze(image: Path, index, models=None, limit=5, min_score=0.05):
         result["reason"] = "model_required"
         return result
     model = Kaloscope(models)
-    ranked = model.rank(rgb, limit, min_score)
-    reason, choices = resolve_ranks(ranked, tags)
+    if dan:
+        result["views"] = 2
+        logits = model.predict_views(rgb)
+        if logits is None:
+            reason, choices = "no_clear_match", []
+        elif artist.resembles_print(index.get("print_guard"), features.vector):
+            reason, choices = "print_reference", []
+        else:
+            head = artist.ArtistHead(index, model.labels)
+            reason, rows = head.rank(
+                artist.project(logits, len(model.labels)), limit, min_score
+            )
+            choices = [{**candidate(r["tag"], tags, artist.HOST), **r} for r in rows]
+    else:
+        ranked = model.rank(rgb, limit, min_score)
+        reason, choices = resolve_ranks(ranked, tags)
     result.update(
         status="unknown" if reason else "ranked",
         reason=reason,
         candidates=choices,
-        score_type="softmax_not_authorship_probability",
+        score_type=artist.SCORE if dan else "softmax_not_authorship_probability",
         model="Kaloscope 2.0 ONNX",
         min_score=min_score,
         limit=limit,

@@ -73,7 +73,23 @@ def _preprocess(image):
     size = tuple(n * resize // short for n in image.size)
     scaled = image.resize(size, Image.Resampling.BICUBIC)
     x, y = (round((n - SIDE) / 2) for n in size)
-    rgb = np.asarray(scaled.crop((x, y, x + SIDE, y + SIDE)), dtype=np.float32)
+    return _normalize(scaled.crop((x, y, x + SIDE, y + SIDE)))
+
+
+def _full_view(image):
+    """Letterbox the whole frame, using at least one pixel on the short axis."""
+    longest = max(image.size)
+    w, h = (max(1, round(d / longest * SIDE)) for d in image.size)
+    im = Image.new("RGB", (SIDE, SIDE), "white")
+    im.paste(
+        image.resize((w, h), Image.Resampling.BICUBIC),
+        (round((SIDE - w) / 2), round((SIDE - h) / 2)),
+    )
+    return _normalize(im)
+
+
+def _normalize(image):
+    rgb = np.array(image, dtype=np.float32)
     if np.ptp(rgb, axis=(0, 1)).max() < 8:
         return None
     rgb /= 255
@@ -116,6 +132,22 @@ class Kaloscope:
             str(model), sess_options=options, providers=["CPUExecutionProvider"]
         )
         self.input_name, self.output_name = _check_io(self.session)
+
+    def predict_views(self, rgb):
+        if rgb.mode != "RGB":
+            raise ValueError("expected decoded RGB")
+        center = _preprocess(rgb)
+        if center is None:
+            return None
+        full = _full_view(rgb)
+        if full is None:
+            return None
+        return np.concatenate(
+            [
+                self.session.run([self.output_name], {self.input_name: view})[0]
+                for view in (center, full)
+            ]
+        )
 
     def rank(self, image: Path | Image.Image, limit=5, min_score=0.0):
         if type(limit) is not int or not 1 <= limit <= 25 or not 0 <= min_score <= 1:

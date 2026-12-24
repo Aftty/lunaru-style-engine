@@ -1,18 +1,23 @@
 // Separable bicubic resize, computing only the central 448 pixels on each axis.
-function prepareKaloscope({ width, height, data }) {
+function prepareKaloscope({ width, height, data }, full = false) {
   const side = 448,
     short = Math.min(width, height)
   if (short < 8) return null
-  const panorama = Math.max(width, height) > 8 * short
+  const panorama = !full && Math.max(width, height) > 8 * short
+  // Match Pillow's round-to-even centering for both views.
+  const even = (x) => (x % 1 === 0.5 ? 2 * Math.round(x / 2) : Math.round(x))
   function axis(length) {
     const extent = panorama ? short : length
     const offset = Math.floor((length - extent) / 2)
-    const n = Math.floor((extent * 497) / short)
+    const n = full
+      ? Math.max(1, even((extent / Math.max(width, height)) * side))
+      : Math.floor((extent * 497) / short)
     const step = extent / n,
       filter = Math.max(1, step)
     const edge = (n - side) / 2,
-      start = Number.isInteger(edge) ? edge : 2 * Math.round(edge / 2)
+      start = full ? -even(-edge) : even(edge)
     return Array.from({ length: side }, (_, i) => {
+      if (i + start < 0 || i + start >= n) return null
       const center = (start + i + 0.5) * step
       const left = Math.max(0, Math.floor(center - 2 * filter + 0.5))
       const right = Math.min(extent, Math.floor(center + 2 * filter + 0.5))
@@ -45,6 +50,10 @@ function prepareKaloscope({ width, height, data }) {
     if (cache.has(y)) return cache.get(y)
     const a = new Uint8Array(C)
     for (let x = 0; x < side; x++) {
+      if (!cols[x]) {
+        a.fill(255, 3 * x, 3 * x + 3)
+        continue
+      }
       const { first, kernel } = cols[x]
       const base = (y * width + first) * 4
       for (let c = 0; c < 3; c++) {
@@ -57,13 +66,13 @@ function prepareKaloscope({ width, height, data }) {
     return a
   }
   for (let y = 0; y < side; y++) {
-    const { first, kernel } = rows[y]
+    const { first, kernel } = rows[y] || { first: 0, kernel: [] }
     for (const old of cache.keys()) if (old < first) cache.delete(old)
     const lines = kernel.map((_, i) => line(first + i))
     for (let i = 0; i < C; i++) {
       let s = 0
       for (let j = 0; j < kernel.length; j++) s += lines[j][i] * kernel[j]
-      const v = clip(s),
+      const v = rows[y] ? clip(s) : 255,
         c = i % 3
       lo[c] = Math.min(lo[c], v)
       hi[c] = Math.max(hi[c], v)

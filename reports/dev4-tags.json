@@ -1,0 +1,12 @@
+{
+  "tags": 89978,
+  "aliases": 7121,
+  "classes": 39261,
+  "direct": 38128,
+  "via_alias": 933,
+  "mapped": 39061,
+  "unique_artists": 39027,
+  "missing": 200,
+  "sha256": "786c21b411820e3fda157bd7471a28e0f9421a2f36795ccdd6cef7156f5e4ef3",
+  "bytes": 2496304
+}

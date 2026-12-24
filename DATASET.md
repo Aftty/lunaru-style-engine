@@ -1,5 +1,15 @@
 # 데이터 준비와 권리 확인
 
+## 2.0.0.dev4 Danbooru
+
+[공식 API 요청 목록과 SHA-256](docs/danbooru-sources.json)은 작가 태그와 별칭 메타데이터만 수집합니다. 작품별 사용 권리는 별도로 확인합니다. 아래 명령은 허가 원장에 적힌 라벨이 활성 별칭이면 공식 태그로 바꾼 다음, 동일 작가의 분할과 권한을 검증합니다. 원본 CSV는 보존됩니다.
+
+```bash
+python scripts/prepare.py private/batch/approved.csv --danbooru-tags data/danbooru.json
+```
+
+판화 판별기에는 미술관의 CC0 학습 분할 123점만 사용했습니다. [Kasuga 12점](docs/DANBOORU.md) 중 기존 학습·검증 분할 10점으로 화면 구성 방식을 탐색했고 12점 전체를 회귀 평가했습니다. [Tyson Tan의 작품 17점](docs/tyson-eval.json)은 추가 평가에만 사용했습니다. Copyright © Tyson Tan (钛山). [Krita 마스코트](https://krita.org/en/about/mascot/#kikis-licenses) 11점과 원장에 기록한 [작가 홈페이지](https://tysontan.com/)의 다른 디자인 6점에 적용된 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)을 확인했습니다. 로컬 평가 과정에서 RGB 변환과 크기 조절·여백 추가를 수행했습니다. 별도 AI 학습 동의를 받은 것으로 간주하지 않습니다. 그림 원본이나 변환본을 배포하지 않습니다.
+
 ## 2.0.0.dev3 작가 태그 기준
 
 신규 일러스트 원장은 [Safebooru](https://safebooru.donmai.us/tags?search%5Bcategory%5D=1&search%5Border%5D=count) 작가 태그의 철자·괄호·밑줄을 그대로 `label`에 기록합니다. 아래 명령은 검토된 CSV의 모든 라벨을 작가 태그 목록과 대조합니다. 일치하지 않으면 원장을 생성하지 않습니다. 통과하면 각 행에 `tag_id`, 최상위 `artist_tags`에 출처와 확인일을 기록합니다.
