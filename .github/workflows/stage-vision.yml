@@ -1,0 +1,48 @@
+name: Verify Lunaru Vision 3 alpha release
+on:
+  push:
+    branches: [release/vision-v3-alpha1]
+    paths: ['.github/workflows/stage-vision.yml', '.github/v3/**']
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == 'Aftty/lunaru-style-engine'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/v3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Retrieve pinned upstream release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          gh release download kaloscope-v2.0-onnx --pattern kaloscope.onnx --dir "$RUNNER_TEMP/base"
+      - name: Rebuild both reduced storage variants and check all hashes
+        run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --only-binary=:all: numpy==2.3.5 onnx==1.24.0 protobuf==7.37.1 || python -m pip install --only-binary=:all: numpy==2.3.5 onnx==1.19.1 protobuf==6.33.5
+          for kind in fp16 int8; do
+            python ../../scripts/compact.py "$RUNNER_TEMP/base/kaloscope.onnx" "$kind.onnx" "$kind"
+          done
+          sha256sum --check SHA256SUMS
+          unzip -t Lunaru-Vision-3.zip
+      - name: Upload to draft and compare downloaded files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          tag=v3.0.0-alpha.1
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" Lunaru-Vision-3.zip vision.json vision.onnx danbooru.json mapping.csv fp16.onnx int8.onnx Apache-2.0.txt NOTICE.md SHA256SUMS
+          gh release download "$tag" --dir verify
+          cd verify
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum --check ../SHA256SUMS
