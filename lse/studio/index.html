@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lunaru · 그림체 분석</title>
+<style>/*THEME*/</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><path d="M12 2v20m-3-4H3V6h6m6 0h6v12h-6"/></symbol>
+</defs></svg>
+<header><div class="shell bar">
+  <div class="brand"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="currentColor"/><path d="M1 27Q9 21 21 26T43 24M2 32Q10 26 21 31T42 29M3 37Q11 31 21 36T41 34" fill="none" stroke="var(--paper)" stroke-width="2.2"/></svg><b>Lunaru</b><span>STYLE ENGINE <small>2.0</small></span></div>
+  <div class="actions"><span class="local">기기 내 분석</span><button id="save" title="분석 결과 JSON 저장" aria-label="분석 결과 JSON 저장" disabled><svg><use href="#down"/></svg><span>결과 저장</span></button>
+  <button class="primary" id="upload"><svg><use href="#up"/></svg>이미지 열기</button></div>
+</div></header>
+<input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp">
+<input type="file" id="second" hidden accept="image/png,image/jpeg,image/webp">
+<main class="shell">
+  <div id="error" role="alert" hidden></div>
+  <div class="spread">
+    <section class="left" aria-label="분석 이미지">
+      <div id="stage">
+        <button id="empty">분석할 이미지 선택<br><small>JPEG, PNG, WebP · 최대 24 MiB</small></button>
+        <img id="art" alt="분석할 이미지" hidden>
+        <button class="zoom" id="zoom" title="이미지 확대" aria-label="이미지 확대" hidden><svg><use href="#expand"/></svg></button>
+        <div id="drop" hidden>여기에 이미지를 놓으세요</div>
+      </div>
+      <div id="caption"><div><h1 id="name">내 이미지</h1><div id="credit" class="sub">이미지를 끌어 놓아도 됩니다.</div></div><div id="samples" aria-label="예시 작품"></div></div>
+    </section>
+    <section class="right" aria-label="분석 결과">
+      <nav aria-label="분석 도구"><button data-tab="profile" aria-pressed="true">그림체 분석</button><button data-tab="ranking">작가 후보</button><button data-tab="pair">이미지 비교</button></nav>
+      <div id="intro">이미지를 열면 색감과 선화, 유사 작품을 확인할 수 있습니다.</div>
+      <article id="profile" hidden>
+        <div class="row"><h2>대표 색상</h2><button class="quiet" id="colors"><svg><use href="#copy"/></svg>팔레트 복사</button></div>
+        <div id="swatches"></div>
+        <div class="row"><h2>시각적 특징</h2><span id="temp" class="sub"></span></div>
+        <div id="measures"></div>
+        <div class="row"><h2>명암 분포</h2><span id="direction" class="sub"></span></div>
+        <div id="chart" role="img" aria-label="어두운 영역에서 밝은 영역까지 밝기 분포"></div>
+        <div class="row axis"><span id="dark"></span><span id="light"></span></div>
+        <div id="hints"></div>
+      </article>
+      <article id="ranking" hidden>
+        <div class="row"><h2>작가 후보</h2><span id="status"></span></div>
+        <p id="reason"></p><div id="candidates"></div><p class="sub" id="basis"></p>
+        <p class="caution" id="warning"></p>
+      </article>
+      <article id="pair" hidden>
+        <div class="row"><h2>두 이미지의 유사도</h2><button class="quiet" id="compareUpload"><svg><use href="#compare"/></svg>비교 이미지 열기</button></div>
+        <p id="pairIntro">다른 이미지를 열거나 아래 유사 작품에서 비교할 그림을 선택하세요.</p>
+        <div id="comparison" hidden><div class="duo"><img id="compareArt" alt="비교 이미지"><div><h3 id="compareName"></h3><div id="similarity"></div><small>그림체 코사인 유사도</small></div></div>
+        <div id="changes"></div><p id="pairNote" class="sub"></p></div>
+      </article>
+    </section>
+  </div>
+  <section class="related" hidden>
+    <div class="row"><nav aria-label="유사 항목"><button data-list="works" aria-pressed="true">유사 작품</button><button data-list="artists">유사 작가</button></nav><span id="info" class="sub"></span></div>
+    <div id="matches"></div>
+  </section>
+</main>
+<footer class="shell"><span id="about"></span><span>이미지는 이 기기에서만 처리됩니다.</span></footer>
+<dialog id="viewer"><button id="close" aria-label="확대 닫기">×</button><img alt="확대 이미지" id="full"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="application/json" id="payload"><!--PAYLOAD--></script>
+<script>
+'use strict'
+/*ENGINE*/
+/*APP*/
+</script>
+</body></html>
+<!--
+MIT License
+
+Copyright (c) 2026 Lunaru Style Engine contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->

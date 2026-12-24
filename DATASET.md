@@ -31,7 +31,7 @@
 1. 저작자 또는 허락 권한자, 원본 URL과 취득일, 라이선스 버전, 학습·평가 및 결과 모델 배포 가능 범위를 확인합니다. 증빙 문서는 로컬로 보관합니다. 웹 공개만으로 승인하지 않습니다. 동의 철회와 삭제 요청을 추적할 수 있게 원본 식별자를 유지합니다.
 2. 파일별 SHA-256과 검토 기록을 `private/batch/approved.csv`에 UTF-8로 기록합니다. `sha256sum`으로 파일의 해시를 확인합니다. 열은 아래 순서를 권장합니다.
 3. `python scripts/prepare.py private/batch/approved.csv`를 실행합니다. 같은 디렉터리에 `manifest.json` 및 중복 제거 후 분할별 SHA-256 목록인 `splits.json`을 생성합니다. 원본 파일은 이동하지 않습니다. 새 배치마다 빈 출력 위치를 사용합니다.
-4. `lse audit private/batch/manifest.json`으로 수량을 점검합니다. 이후 `lse train private/batch/manifest.json runs/art.pt`로 학습합니다. 전이학습은 [모델 카드](MODEL_CARD.md)를 참고하세요.
+4. `lse audit private/batch/manifest.json`으로 수량을 점검합니다. 갤러리는 `lse fit private/batch/manifest.json runs/art.gallery.json`, CNN은 `lse train private/batch/manifest.json runs/art.pt`로 학습합니다. 학습 허가와 별개로 미리보기와 예시 배포 권한을 확인하세요. 전이학습은 [모델 카드](MODEL_CARD.md)를 참고하세요.
 
 ```csv
 file,label,group,source,license,evidence,sha256,role,training_allowed

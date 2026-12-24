@@ -1,0 +1,200 @@
+{
+  "version": "2.0.0.dev1",
+  "manifest_sha256": "0ffcba7509ac4bdca74ea6a3ba771ed88438cf874410961065926827cfdbedf1",
+  "split_sha256": "dd6192bff60992a760fd69e85209824d06fc4c96d6f8e4fbb46cfc768fb56011",
+  "counts": {
+    "train": {
+      "known": 110
+    },
+    "val": {
+      "unknown_val": 15,
+      "known": 35
+    },
+    "test": {
+      "unknown_test": 15,
+      "known": 35
+    }
+  },
+  "threshold": 1.096319806904072,
+  "selected": {
+    "texture_weight": 0.5,
+    "ridge": 0.1,
+    "macro_top1": 1.0,
+    "top1": 1.0
+  },
+  "trials": [
+    {
+      "texture_weight": 0.5,
+      "ridge": 0.1,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.5,
+      "ridge": 1.0,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.5,
+      "ridge": 0.01,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 0.1,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 1.0,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 0.01,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 0.1,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 1.0,
+      "macro_top1": 0.9722222222222223,
+      "top1": 0.9714285714285714
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 0.01,
+      "macro_top1": 1.0,
+      "top1": 1.0
+    }
+  ],
+  "val": {
+    "split": "val",
+    "known": 35,
+    "unknown": 15,
+    "top1": 1.0,
+    "macro_top1": 1.0,
+    "top5": 1.0,
+    "known_rejection": 0.05714285714285714,
+    "unknown_rejection": 0.9333333333333333,
+    "accepted_correct_rate": 0.9428571428571428,
+    "retrieval_hit_at_1": 0.7428571428571429,
+    "retrieval_hit_at_5": 1.0,
+    "by_label": {
+      "bars": {
+        "count": 5,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 5
+      },
+      "checks": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 1,
+        "correct_accepted": 5
+      },
+      "dots": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 1,
+        "correct_accepted": 5
+      },
+      "rings": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      },
+      "slashes": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      },
+      "tiles": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      }
+    }
+  },
+  "test": {
+    "split": "test",
+    "known": 35,
+    "unknown": 15,
+    "top1": 1.0,
+    "macro_top1": 1.0,
+    "top5": 1.0,
+    "known_rejection": 0.02857142857142857,
+    "unknown_rejection": 0.8,
+    "accepted_correct_rate": 0.9714285714285714,
+    "retrieval_hit_at_1": 0.8571428571428571,
+    "retrieval_hit_at_5": 1.0,
+    "by_label": {
+      "bars": {
+        "count": 5,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 5
+      },
+      "checks": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 1,
+        "correct_accepted": 5
+      },
+      "dots": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      },
+      "rings": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      },
+      "slashes": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      },
+      "tiles": {
+        "count": 6,
+        "top1": 1.0,
+        "rejected": 0,
+        "correct_accepted": 6
+      }
+    }
+  },
+  "gallery_bytes": 358367,
+  "onnx_bytes": 171094,
+  "onnx_max_errors": {
+    "embedding": 9.009856527519844e-08,
+    "scores": 1.628183265989236e-07,
+    "artists": 1.3606210158556564e-07,
+    "works": 2.0919597365498532e-07
+  },
+  "onnx_changed_top1": 0,
+  "same_label_cosine": 0.34005832794245205,
+  "different_label_cosine": -0.0557354969357291,
+  "match": {
+    "count": 50,
+    "p50_ms": 5.624642499924448,
+    "p95_ms": 8.89905305009506,
+    "peak_rss_mib": 36.4375
+  }
+}

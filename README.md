@@ -1,76 +1,79 @@
-# Lunaru Style Engine · v0.1.0
+# Lunaru Style Engine · 2.0 개발판
 
-이미지를 64차원 벡터로 변환하고 같은 모델로 분석한 두 이미지의 그림체 유사도와 등록 라벨별 후보 순위를 계산하는 독립 Python 엔진입니다. 설치 후 학습과 추론은 로컬에서 실행합니다. 외부 추론 API, 계정, 이미지 업로드가 필요 없습니다.
+이미지의 대표 색상과 선화, 밝기 분포를 측정하고 등록한 자료에서 유사한 작품과 작가를 찾습니다. **스튜디오 HTML 한 파일**에 분석 코드와 학습 결과가 들어갑니다. 파일을 브라우저에서 열면 인터넷이나 외부 API 없이 사용할 수 있습니다.
 
-**연구용 초기 버전입니다.** 클리블랜드 미술관 CC0 목판화 119장 실험에서 등록 작가 6명의 테스트 작품 26장 중 1순위가 맞은 작품은 8장입니다. 현대 일러스트에는 검증되지 않았습니다. 별도 합성 모델은 기하학 패턴만 분류합니다. 후보 점수는 저작자나 권리자를 증명하지 않습니다.
+클리블랜드 미술관 CC0 목판화로 학습한 연구용 예제입니다. 등록 작가 6명의 테스트 작품 26장 중 거절 전 1순위 정답은 13장입니다. 기준을 적용하면 20장을 보류했습니다. 현대 일러스트에서 정확도는 확인하지 않았습니다. 후보 점수나 유사도로 작가와 권리자를 확정할 수 없습니다.
 
-[검증 보고서](reports/VERIFICATION.md) · [판화 결과](reports/prints.json) · [합성 결과](reports/results.json) · [모델 카드](MODEL_CARD.md) · [데이터 준비](DATASET.md) · [참고 프로젝트와 저작권](docs/REFERENCES.md) · [로드맵](ROADMAP.md)
+[검증 보고서](reports/V2.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [참고 프로젝트 분석](docs/REFERENCES.md) · [로드맵](ROADMAP.md) · [변경 이력](CHANGELOG.md)
 
-## 재현하기
+## 스튜디오 사용법
 
-검증 환경은 Linux x86-64, Python 3.12, CPU입니다. 저장소 루트에서 실행합니다. 설치 시 PyTorch CPU 인덱스와 PyPI에 접근합니다.
+1. 제공받거나 아래에서 생성한 HTML을 JavaScript가 허용된 브라우저에서 엽니다. 문서 미리보기에서 실행이 제한되면 파일을 저장한 뒤 브라우저로 여세요.
+2. **이미지 열기**를 선택하거나 정적 JPEG, PNG, WebP를 끌어 놓습니다. 24 MiB, 2천만 픽셀까지 처리합니다. 예시는 작은 그림을 눌러 바꿀 수 있습니다.
+3. **그림체 분석**에서 색상 코드를 복사하고, 채도·명도·대비와 윤곽 밀도를 확인합니다. **이미지 비교**에서 두 번째 그림을 열거나 하단의 유사 작품을 누르면 코사인 유사도와 항목별 차이를 볼 수 있습니다.
+4. **작가 후보**는 모델이 보류할 수 있습니다. **유사 작가**는 작가별 평균 특징과 가까운 순서로 표시합니다. **결과 저장**은 현재 분석을 JSON으로 내려받습니다. 사용자가 연 이미지 파일은 JSON에 포함하지 않습니다.
+
+## 설치와 재현
+
+개발 브랜치는 `v2.0-development`입니다. Linux x86-64, Python 3.12, CPU 환경에서 확인했습니다. 아래 명령은 저장소 루트의 새 경로를 가정합니다. 기존 파일을 덮어쓰지 않습니다.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchvision==0.23.0
 python -m pip install -c requirements-tested.txt -e '.[test,export,transfer]'
-bash scripts/verify.sh
 python -m pytest -q
 ```
 
-`scripts/verify.sh`는 합성 이미지 생성, 검수, 20 에포크 학습, 테스트, 비교 추론, ONNX 변환, CPU 측정을 차례로 실행합니다. 결과는 `runs/verify/`에 남습니다. 기존 결과를 덮어쓰지 않으므로 재실행할 때는 `bash scripts/verify.sh runs/second`처럼 새 경로를 지정하세요. 최소 설치는 `pip install -e .`이며 기본 모델의 학습과 추론만 가능합니다.
+### 판화 갤러리와 스튜디오 만들기
 
-## CC0 목판화 실험
-
-저장소에는 승인한 공개 메타데이터와 해시만 있습니다. 첫 명령은 [미술관](https://www.clevelandart.org/open-access)에서 웹 크기 JPEG 119장을 다운로드하고 해시를 검사합니다. 이미 받은 파일이 있으면 마지막에 캐시 디렉터리를 인수로 추가할 수 있습니다. 검증된 체크포인트를 따로 받았다면 `lse infer`만으로도 실행할 수 있습니다.
+첫 명령만 미술관 서버에서 [승인 원장](docs/cma-cc0.json)의 JPEG 119장을 받아 해시를 확인합니다. 이미 받은 파일이 있다면 마지막에 캐시 디렉터리를 추가할 수 있습니다. 예제 HTML과 가중치, 원본은 Git에 넣지 않습니다.
 
 ```bash
 python scripts/cma.py data/prints
-lse train data/prints/manifest.json runs/prints.pt
-lse evaluate data/prints/manifest.json runs/prints.pt
-lse infer runs/prints.pt data/prints/1948.306.jpg --compare data/prints/1948.307.jpg
-lse export data/prints/manifest.json runs/prints.pt runs/prints-onnx
+lse fit data/prints/manifest.json runs/prints.gallery.json
+lse score data/prints/manifest.json runs/prints.gallery.json
+lse studio data/prints/manifest.json runs/prints.gallery.json runs/lunaru.studio.html \
+  --thumbnails --sample data/prints/1948.307.jpg --sample data/prints/1943.5.jpg \
+  --sample data/prints/1985.317.jpg --sample data/prints/1948.306.jpg
 ```
 
-위 두 판화의 검증 실행에서는 코사인 유사도 0.9652가 나왔고 첫 판화의 작가 후보는 보류했습니다. 거절된 경우에도 유사도는 계산됩니다. 모델을 다시 학습하면 환경에 따라 수치가 달라질 수 있습니다.
+`--thumbnails`를 쓰면 학습 이미지 미리보기가, `--sample`을 쓰면 선택한 사진의 파일명과 축소본이 포함됩니다. 두 옵션을 생략해도 학습된 분류기, 라벨, 특징 벡터와 식별자가 포함됩니다. 개인 자료로 만든 HTML과 갤러리는 해당 정보의 배포 권한도 확인하세요.
 
-## 합성 데이터 개별 명령
+### JSON 분석
 
 ```bash
-python scripts/fixture.py data/demo
-lse audit data/demo/manifest.json
-lse train data/demo/manifest.json runs/demo.pt --epochs 20
-lse evaluate data/demo/manifest.json runs/demo.pt
-lse infer runs/demo.pt data/demo/dots-000.png --compare data/demo/rings-000.png --embedding
-lse export data/demo/manifest.json runs/demo.pt runs/onnx
+lse describe data/prints/1948.306.jpg
+lse match runs/prints.gallery.json data/prints/1948.306.jpg --compare data/prints/1948.307.jpg --limit 6
 ```
 
-`lse`와 `python -m lse`는 같은 명령입니다. `infer`의 표준 출력은 JSON 한 건입니다. 모델 누락, 호환되지 않는 체크포인트, 잘못된 이미지 등의 실행 오류는 표준 오류로 JSON을 쓰고 종료 코드 2를 반환합니다. 명령 문법 오류에는 argparse 사용법을 표시합니다. 신뢰할 수 있는 로컬 체크포인트만 사용하세요.
+`describe`는 모델 없이 픽셀을 측정합니다. `match`는 학습 결과가 있어야 작동합니다. 표준 출력은 JSON 한 건입니다. 잘못된 이미지나 파일 누락 시 표준 오류로 오류 정보를 내보내고 종료 코드 2를 반환합니다.
 
-| 필드 | 해석 |
+| 필드 | 의미 |
 | --- | --- |
-| `domain` | `synthetic`은 패턴 실험, `artist`는 검수한 작가 데이터로 학습한 경우 |
-| `model_sha256` | 비교에 사용한 체크포인트의 식별값 |
-| `status`, `candidates` | `ranked`는 최대 5개 후보, `unknown`은 빈 배열 |
-| `max_score`, `threshold` | 코사인 최고점과 검증 세트에서 보정한 거절 기준 |
-| `style_cosine` | `--compare` 사용 시 두 임베딩 간 코사인 값, 범위 −1~1 |
-| `embedding` | `--embedding` 사용 시 첫 이미지의 64개 실수 |
+| `visual` | 팔레트, 밝기 히스토그램, 색·선·채색 지표와 분위기 단서 |
+| `status`, `reason` | 후보를 표시하면 ranked, 보류하면 unknown과 사유 |
+| `candidates` | 분류기 점수순 최대 5개. 보류 시 빈 배열 |
+| `similar_artists`, `similar_works` | 작가 평균 벡터 및 참고작 벡터와의 코사인 유사도 |
+| `style_cosine` | CLI의 두 이미지 비교값. 브라우저에서는 `comparison.style_cosine` |
 
-`export`는 FP32, FP16, INT8 그래프와 `metadata.json`을 생성합니다. 메타데이터에는 입력 크기, 라벨 순서, 임계값, 검증 수치가 포함됩니다. 웹에서는 현재 FP32 경로만 검증했습니다.
-
-## 브라우저 점검
-
-먼저 `bash scripts/verify.sh`를 실행하세요. Node 24와 Chromium을 사용합니다. 다른 경로의 Chromium은 `CHROMIUM` 환경 변수로 지정합니다.
+### ONNX와 브라우저 검사
 
 ```bash
+lse export-gallery runs/prints.gallery.json runs/prints.onnx
+python scripts/validate_gallery.py data/prints/manifest.json runs/prints.gallery.json runs/prints.onnx runs/prints.parity.json
+python scripts/gallery_reference.py runs/prints.gallery.json data/prints/1948.306.jpg > runs/web-input.json
 npm --prefix web ci --ignore-scripts
 node web/runtime.test.mjs
-node web/smoke.mjs runs/verify/onnx/fp32.onnx runs/verify/reference.json
+node web/studio.test.mjs runs/lunaru.studio.html
+node web/parity.mjs runs/lunaru.studio.html runs/prints.parity.json
+node web/smoke.mjs runs/prints.onnx runs/web-input.json
 ```
 
-테스트는 일시적인 루프백 서버와 헤드리스 Chromium으로 실제 추론을 실행합니다. `web/runtime.mjs`는 전처리가 끝난 NCHW 텐서를 받습니다. WebGPU 어댑터가 없거나 세션 생성·실행이 실패하면 WASM을 시도합니다. WASM도 실패하면 오류를 전달합니다. 현재는 검증용 단일 실행 코드입니다. 모바일 이미지 디코딩과 세션 재사용은 v0.3에서 다룹니다.
+Node 24와 Chromium에서 확인했습니다. 브라우저 실행 경로는 `CHROMIUM`으로 바꿀 수 있습니다. 검사 파일에는 로컬 이미지 경로가 들어가므로 `runs/`에 보관하세요. 단일 HTML은 자체 JavaScript로 실행됩니다. 별도 `web/runtime.mjs`에서 ONNX Runtime Web의 WebGPU 우선 선택과 WASM 대체 실행을 검사합니다.
 
-## 공개 범위
+## v0.1 CNN 호환
 
-[MIT](LICENSE)를 프로젝트 자체 코드에 적용했습니다. 외부 모델과 작가별 원본 데이터의 이용 조건은 독립적입니다. 비공개 권리 증빙, 비공개 승인 목록, 가중치와 출력은 Git에서 제외한 `private/`, `data/`, `runs/`에 보관하세요. 배포 전에 추적 파일과 메타데이터를 직접 검토하세요. 기존 Lunaru와 별개로 관리하며 공개 사이트를 변경하지 않습니다.
+`train`, `evaluate`, `infer`, `export`와 기존 체크포인트를 지원합니다. `bash scripts/verify.sh`는 합성 데이터로 CNN을 학습하고 FP32·FP16·INT8로 내보냅니다. 이 경로의 64차원 임베딩과 2.0 갤러리의 300차원 특징은 서로 비교할 수 없습니다. [이전 검증 보고서](reports/VERIFICATION.md)를 참고하세요.
+
+[MIT](LICENSE)는 프로젝트 자체 코드에 적용됩니다. 외부 데이터와 가중치에는 각 자료의 이용 조건이 적용됩니다. 독립 엔진에서 진행한 작업이며 기존 Lunaru 사이트와 연결되지 않습니다.

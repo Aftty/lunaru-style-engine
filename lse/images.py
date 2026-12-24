@@ -5,7 +5,6 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-import torch
 from PIL import Image, ImageOps
 
 LIMIT = 24 * 1024 * 1024
@@ -33,6 +32,8 @@ def read_image(path: Path, expected=None):
 
 
 def tensor(path: Path, arch: str, digest=None):
+    import torch
+
     rgb, _ = read_image(path, digest)
     size = SIZES[arch]
     square = ImageOps.pad(

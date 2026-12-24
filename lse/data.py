@@ -65,6 +65,7 @@ class Corpus:
                 "need two known labels and separate unknown_val and unknown_test labels"
             )
         unique = self._group(rows)
+        self.families = {r["sha256"]: rows[group]["group"] for group, r in unique}
         self.removed = len(rows) - len(unique)
         self.parts = {"train": [], "val": [], "test": []}
         self._split(unique)

@@ -1,0 +1,15 @@
+{
+  "browser": "156.0.8078.79",
+  "samples": 34,
+  "sameDecision": 34,
+  "sameCandidateOrder": 34,
+  "sameNearestArtist": 34,
+  "sameNearestWork": 34,
+  "samePalette": 34,
+  "maxVisualError": 1.2545520178264269e-14,
+  "maxEvidenceError": 1.5543122344752192e-15,
+  "automationP50ms": 40.884990000000016,
+  "automationP95ms": 110.16612399999985,
+  "requests": [],
+  "errors": []
+}

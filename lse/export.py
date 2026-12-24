@@ -1,5 +1,6 @@
 """Export, calibrate INT8 on train only and verify with CPU ONNX Runtime."""
 
+import io
 import json
 from hashlib import sha256
 
@@ -108,3 +109,67 @@ def export(corpus, path, out):
         json.dumps(dict(**meta, size=SIZES[meta["arch"]], report=report), indent=2)
     )
     return report
+
+
+def export_gallery(gallery, output):
+    """Export the learned part of the LSE 2 gallery. Input is a raw visual descriptor."""
+    from .visual import BLOCKS
+
+    class Projection(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            for key in ("mean", "scale", "head", "centers", "vectors"):
+                self.register_buffer(
+                    key, torch.tensor(gallery[key], dtype=torch.float32)
+                )
+
+        def forward(self, features):
+            z = torch.nn.functional.normalize(
+                (features - self.mean) * self.scale, dim=1
+            )
+            return z, z @ self.head.T, z @ self.centers.T, z @ self.vectors.T
+
+    data = io.BytesIO()
+    names = ["features", "embedding", "scores", "artists", "works"]
+    torch.onnx.export(
+        Projection().eval(),
+        torch.zeros(1, sum(BLOCKS)),
+        data,
+        dynamo=False,
+        input_names=names[:1],
+        output_names=names[1:],
+        opset_version=17,
+        dynamic_axes={k: {0: "batch"} for k in names},
+    )
+    graph = onnx.load_from_string(data.getvalue())
+    onnx.helper.set_model_props(
+        graph,
+        {
+            "lse": json.dumps(
+                {
+                    k: gallery[k]
+                    for k in (
+                        "schema",
+                        "version",
+                        "threshold",
+                        "labels",
+                        "works",
+                        "manifest_sha256",
+                        "split_sha256",
+                        "domain",
+                    )
+                },
+                ensure_ascii=False,
+            )
+        },
+    )
+    onnx.checker.check_model(graph)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("xb") as stream:
+        stream.write(graph.SerializeToString())
+    return {
+        "bytes": output.stat().st_size,
+        "sha256": sha256(output.read_bytes()).hexdigest(),
+        "input_shape": ["batch", sum(BLOCKS)],
+        "outputs": names[1:],
+    }

@@ -1,0 +1,200 @@
+{
+  "version": "2.0.0.dev1",
+  "manifest_sha256": "3049d4cb984e133e064c5523bbc19cf0531ce64a652c7803a7d8c01003ddbbc6",
+  "split_sha256": "76513917ca45d96d084b2f2bfa44ce5f9e6a74eb75dff5172d3794843811b3ee",
+  "counts": {
+    "train": {
+      "known": 55
+    },
+    "val": {
+      "unknown_val": 8,
+      "known": 22
+    },
+    "test": {
+      "unknown_test": 8,
+      "known": 26
+    }
+  },
+  "threshold": 0.9912392389265963,
+  "selected": {
+    "texture_weight": 0.2,
+    "ridge": 1.0,
+    "macro_top1": 0.5416666666666666,
+    "top1": 0.5
+  },
+  "trials": [
+    {
+      "texture_weight": 0.5,
+      "ridge": 0.1,
+      "macro_top1": 0.49999999999999994,
+      "top1": 0.45454545454545453
+    },
+    {
+      "texture_weight": 0.5,
+      "ridge": 1.0,
+      "macro_top1": 0.4861111111111111,
+      "top1": 0.45454545454545453
+    },
+    {
+      "texture_weight": 0.5,
+      "ridge": 0.01,
+      "macro_top1": 0.4861111111111111,
+      "top1": 0.45454545454545453
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 0.1,
+      "macro_top1": 0.4444444444444444,
+      "top1": 0.4090909090909091
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 1.0,
+      "macro_top1": 0.5277777777777778,
+      "top1": 0.5
+    },
+    {
+      "texture_weight": 0.8,
+      "ridge": 0.01,
+      "macro_top1": 0.4861111111111111,
+      "top1": 0.45454545454545453
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 0.1,
+      "macro_top1": 0.49999999999999994,
+      "top1": 0.45454545454545453
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 1.0,
+      "macro_top1": 0.5416666666666666,
+      "top1": 0.5
+    },
+    {
+      "texture_weight": 0.2,
+      "ridge": 0.01,
+      "macro_top1": 0.40277777777777773,
+      "top1": 0.36363636363636365
+    }
+  ],
+  "val": {
+    "split": "val",
+    "known": 22,
+    "unknown": 8,
+    "top1": 0.5,
+    "macro_top1": 0.5416666666666666,
+    "top5": 0.9545454545454546,
+    "known_rejection": 0.6363636363636364,
+    "unknown_rejection": 1.0,
+    "accepted_correct_rate": 0.18181818181818182,
+    "retrieval_hit_at_1": 0.45454545454545453,
+    "retrieval_hit_at_5": 0.8636363636363636,
+    "by_label": {
+      "Katsukawa Shunshō": {
+        "count": 4,
+        "top1": 0.5,
+        "rejected": 1,
+        "correct_accepted": 2
+      },
+      "Katsushika Hokusai": {
+        "count": 2,
+        "top1": 0.5,
+        "rejected": 1,
+        "correct_accepted": 1
+      },
+      "Kitagawa Utamaro": {
+        "count": 3,
+        "top1": 1.0,
+        "rejected": 2,
+        "correct_accepted": 1
+      },
+      "Suzuki Harunobu": {
+        "count": 4,
+        "top1": 0.25,
+        "rejected": 2,
+        "correct_accepted": 0
+      },
+      "Torii Kiyonaga": {
+        "count": 3,
+        "top1": 0.6666666666666666,
+        "rejected": 3,
+        "correct_accepted": 0
+      },
+      "Utagawa Hiroshige": {
+        "count": 6,
+        "top1": 0.3333333333333333,
+        "rejected": 5,
+        "correct_accepted": 0
+      }
+    }
+  },
+  "test": {
+    "split": "test",
+    "known": 26,
+    "unknown": 8,
+    "top1": 0.5,
+    "macro_top1": 0.45039682539682535,
+    "top5": 0.9615384615384616,
+    "known_rejection": 0.7692307692307693,
+    "unknown_rejection": 0.75,
+    "accepted_correct_rate": 0.23076923076923078,
+    "retrieval_hit_at_1": 0.5769230769230769,
+    "retrieval_hit_at_5": 0.8846153846153846,
+    "by_label": {
+      "Katsukawa Shunshō": {
+        "count": 4,
+        "top1": 0.75,
+        "rejected": 2,
+        "correct_accepted": 2
+      },
+      "Katsushika Hokusai": {
+        "count": 2,
+        "top1": 0.0,
+        "rejected": 2,
+        "correct_accepted": 0
+      },
+      "Kitagawa Utamaro": {
+        "count": 7,
+        "top1": 0.2857142857142857,
+        "rejected": 6,
+        "correct_accepted": 1
+      },
+      "Suzuki Harunobu": {
+        "count": 3,
+        "top1": 0.3333333333333333,
+        "rejected": 3,
+        "correct_accepted": 0
+      },
+      "Torii Kiyonaga": {
+        "count": 4,
+        "top1": 0.5,
+        "rejected": 4,
+        "correct_accepted": 0
+      },
+      "Utagawa Hiroshige": {
+        "count": 6,
+        "top1": 0.8333333333333334,
+        "rejected": 3,
+        "correct_accepted": 3
+      }
+    }
+  },
+  "gallery_bytes": 361719,
+  "onnx_bytes": 95665,
+  "onnx_max_errors": {
+    "embedding": 1.5948207160443317e-07,
+    "scores": 2.867084071267456e-07,
+    "artists": 4.7103516975788295e-07,
+    "works": 5.533035644100792e-07
+  },
+  "onnx_changed_top1": 0,
+  "same_label_cosine": 0.3224712668450044,
+  "different_label_cosine": -0.0027266310435654344,
+  "match": {
+    "count": 34,
+    "p50_ms": 26.219499000035285,
+    "p95_ms": 32.338898500142925,
+    "peak_rss_mib": 50.3515625
+  }
+}

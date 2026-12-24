@@ -24,3 +24,6 @@ runs/
 *.pem
 *.key
 node_modules/
+*.gallery.json
+*.parity.json
+*.studio.html
