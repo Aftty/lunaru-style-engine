@@ -1,0 +1,301 @@
+{
+  "training": {
+    "version": "0.1.0",
+    "labels": [
+      "bars",
+      "checks",
+      "dots",
+      "rings",
+      "slashes",
+      "tiles"
+    ],
+    "arch": "tiny",
+    "epochs": 20,
+    "base_sha256": null,
+    "threshold": 0.4201046824455261,
+    "manifest_sha256": "0ffcba7509ac4bdca74ea6a3ba771ed88438cf874410961065926827cfdbedf1",
+    "split_sha256": "dd6192bff60992a760fd69e85209824d06fc4c96d6f8e4fbb46cfc768fb56011",
+    "domain": "synthetic",
+    "removed_exact": 0,
+    "counts": {
+      "train": {
+        "known": 110
+      },
+      "val": {
+        "unknown_val": 15,
+        "known": 35
+      },
+      "test": {
+        "unknown_test": 15,
+        "known": 35
+      }
+    }
+  },
+  "checkpoint_sha256": "bc192b6efc2f160ef94098cbc3919159c7766c76a35003c32997dbbcd456dcc1",
+  "val": {
+    "metrics": {
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9428571462631226,
+      "top5": 1.0,
+      "known_rejection": 0.34285715222358704,
+      "unknown_rejection": 0.8666666746139526,
+      "accepted_correct_rate": 0.6571428775787354,
+      "same_mean_cosine": 0.9485543311019339,
+      "different_mean_cosine": 0.4377298586996936
+    },
+    "matrix_with_unknown_last": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        5
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        13
+      ]
+    ]
+  },
+  "test": {
+    "metrics": {
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9714285731315613,
+      "top5": 1.0,
+      "known_rejection": 0.3142857253551483,
+      "unknown_rejection": 0.800000011920929,
+      "accepted_correct_rate": 0.6857143044471741,
+      "same_mean_cosine": 0.9352409925807652,
+      "different_mean_cosine": 0.4319343671434938
+    },
+    "matrix_with_unknown_last": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        5
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        12
+      ]
+    ]
+  },
+  "export": {
+    "checkpoint_bytes": 137572,
+    "torch": {
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9714285731315613,
+      "top5": 1.0,
+      "known_rejection": 0.3142857253551483,
+      "unknown_rejection": 0.800000011920929,
+      "accepted_correct_rate": 0.6857143044471741,
+      "same_mean_cosine": 0.9352409925807652,
+      "different_mean_cosine": 0.4319343671434938
+    },
+    "fp32": {
+      "bytes": 132570,
+      "sha256": "0b5de60d0568dc21835c64d3e43b85180f65f9d0c24d9c8d79973ba35e421365",
+      "max_embedding_error": 1.4901161193847656e-07,
+      "max_score_error": 2.980232238769531e-07,
+      "changed_top1": 0,
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9714285731315613,
+      "top5": 1.0,
+      "known_rejection": 0.3142857253551483,
+      "unknown_rejection": 0.800000011920929,
+      "accepted_correct_rate": 0.6857143044471741,
+      "same_mean_cosine": 0.9352409839458087,
+      "different_mean_cosine": 0.431934339851055
+    },
+    "fp16": {
+      "bytes": 68096,
+      "sha256": "059f7e23af35c12250760c088048f911b39cbdd02c8366da1604bdb6084a6c11",
+      "max_embedding_error": 0.0004318356513977051,
+      "max_score_error": 0.0005737096071243286,
+      "changed_top1": 0,
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9714285731315613,
+      "top5": 1.0,
+      "known_rejection": 0.3142857253551483,
+      "unknown_rejection": 0.800000011920929,
+      "accepted_correct_rate": 0.6857143044471741,
+      "same_mean_cosine": 0.935191645854177,
+      "different_mean_cosine": 0.4319458443424565
+    },
+    "int8": {
+      "bytes": 49442,
+      "sha256": "7fa698bd84188ec8a3c8535ddad1d50f47ab0f1294a493836990f50a36a9f061",
+      "max_embedding_error": 0.025803565979003906,
+      "max_score_error": 0.03291696310043335,
+      "changed_top1": 0,
+      "known": 35,
+      "unknown": 15,
+      "top1": 0.9714285731315613,
+      "top5": 1.0,
+      "known_rejection": 0.34285715222358704,
+      "unknown_rejection": 0.800000011920929,
+      "accepted_correct_rate": 0.6571428775787354,
+      "same_mean_cosine": 0.9345831169533734,
+      "different_mean_cosine": 0.4321085855368824
+    }
+  },
+  "benchmarks": [
+    {
+      "model": "synthetic.pt",
+      "bytes": 137572,
+      "p50_ms": 0.270634,
+      "p95_ms": 0.35506485000000015,
+      "peak_rss_mib": 259.35546875
+    },
+    {
+      "model": "fp16.onnx",
+      "bytes": 68096,
+      "p50_ms": 0.080737,
+      "p95_ms": 0.10603010000000002,
+      "peak_rss_mib": 60.21484375
+    },
+    {
+      "model": "fp32.onnx",
+      "bytes": 132570,
+      "p50_ms": 0.06583,
+      "p95_ms": 0.09223070000000005,
+      "peak_rss_mib": 58.98828125
+    },
+    {
+      "model": "int8.onnx",
+      "bytes": 49442,
+      "p50_ms": 0.08468300000000001,
+      "p95_ms": 0.13752060000000002,
+      "peak_rss_mib": 59.43359375
+    }
+  ],
+  "browser": [
+    {
+      "browser": "156.0.8078.79",
+      "forceWasm": true,
+      "provider": "wasm",
+      "adapter": false,
+      "fallback": "no_adapter",
+      "maxError": 1.043081283569336e-07
+    },
+    {
+      "browser": "156.0.8078.79",
+      "forceWasm": false,
+      "provider": "wasm",
+      "adapter": false,
+      "fallback": "no_adapter",
+      "maxError": 1.043081283569336e-07
+    }
+  ]
+}

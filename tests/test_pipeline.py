@@ -277,3 +277,19 @@ def test_frozen_backbone_wiring(tmp_path, demo):
     assert meta["arch"] == "mobilenet_v3_small"
     for k, v in base.features.state_dict().items():
         assert torch.equal(v, loaded.features.state_dict()[k])
+
+
+def test_cma_ledger_and_cache_rejection(tmp_path):
+    from pathlib import Path
+
+    from scripts.cma import build
+
+    ledger = Path(__file__).parents[1] / "docs" / "cma-cc0.json"
+    rows = json.loads(ledger.read_text(encoding="utf-8"))["images"]
+    assert len(rows) == len({r["sha256"] for r in rows}) == 119
+    assert all(
+        r["license"] == "CC0-1.0" and r["training_allowed"] is True for r in rows
+    )
+    (tmp_path / rows[0]["file"]).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="review updated image"):
+        build(tmp_path / "out", tmp_path)
