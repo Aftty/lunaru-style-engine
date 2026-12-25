@@ -1,0 +1,1563 @@
+{
+  "model": "1fea1dc7f012e3c3f4613f80c9264b27a28959ad92f66c468d00f96e58f67755",
+  "storage": "fp16",
+  "model_bytes": 368215760,
+  "snapshot": "531a5ffdf911090ee929f7600e760ccd3458002eeac1e6d4ce2fc229566757c1",
+  "coverage": {
+    "outputs": 39261,
+    "mapped_outputs": 39061,
+    "unmapped_outputs": 200,
+    "artist_tags": 39027
+  },
+  "ledger": "2d261c6ab136070a551c507758ca65090830b22aea0319b67152e83e29036915",
+  "runtime": {
+    "ort_cpu": "1.32.0",
+    "python": "3.12.14",
+    "machine": "x86_64",
+    "threads": 2,
+    "warmup_balanced": 1
+  },
+  "startup_seconds": 1.6776921559994662,
+  "process_peak_rss_kib_linux": 1495600,
+  "p50_p95_full_ms": {
+    "fast": [
+      341.1963079997804,
+      538.8664764996065
+    ],
+    "balanced": [
+      626.252791999832,
+      848.5438787493877
+    ]
+  },
+  "results": {
+    "known": {
+      "fast": {
+        "n": 25,
+        "ranked": 25,
+        "at_005": 23,
+        "top1": 22,
+        "top5": 23,
+        "correct_at_005": 20
+      },
+      "balanced": {
+        "n": 25,
+        "ranked": 25,
+        "at_005": 23,
+        "top1": 23,
+        "top5": 24,
+        "correct_at_005": 22
+      },
+      "strict": {
+        "n": 25,
+        "ranked": 23,
+        "at_005": 22,
+        "top1": 22,
+        "top5": 22,
+        "correct_at_005": 21
+      }
+    },
+    "transfer_test": {
+      "fast": {
+        "n": 4,
+        "ranked": 4,
+        "at_005": 3,
+        "top1": 4,
+        "top5": 4,
+        "correct_at_005": 3
+      },
+      "balanced": {
+        "n": 4,
+        "ranked": 4,
+        "at_005": 4,
+        "top1": 4,
+        "top5": 4,
+        "correct_at_005": 4
+      },
+      "strict": {
+        "n": 4,
+        "ranked": 4,
+        "at_005": 4,
+        "top1": 4,
+        "top5": 4,
+        "correct_at_005": 4
+      }
+    },
+    "other_illustrations": {
+      "fast": {
+        "n": 23,
+        "ranked": 23,
+        "at_005": 20
+      },
+      "balanced": {
+        "n": 23,
+        "ranked": 20,
+        "at_005": 17
+      },
+      "strict": {
+        "n": 23,
+        "ranked": 15,
+        "at_005": 14
+      }
+    },
+    "combined": {
+      "fast": {
+        "n": 29,
+        "ranked": 29,
+        "at_005": 26,
+        "top1": 26,
+        "top5": 27,
+        "correct_at_005": 23
+      },
+      "balanced": {
+        "n": 29,
+        "ranked": 29,
+        "at_005": 27,
+        "top1": 27,
+        "top5": 28,
+        "correct_at_005": 26
+      },
+      "strict": {
+        "n": 29,
+        "ranked": 27,
+        "at_005": 26,
+        "top1": 26,
+        "top5": 26,
+        "correct_at_005": 25
+      }
+    }
+  },
+  "limitations": [
+    "Two named artists only. Overlap with upstream training is unknown.",
+    "Other illustrations have no verified V5 ground truth. Only candidate emission counts are reported.",
+    "Strict results reuse balanced view winners. Timing includes file decoding and visual analysis."
+  ],
+  "predictions": [
+    {
+      "sha256": "415def43bec647cb06db7ea04dbcaf8f409af72b620530ff6612f53d5444e716",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "natsume_mina",
+        "riokasen",
+        "hainchu",
+        "chiem"
+      ],
+      "fast_peak": 0.08818943417871923,
+      "balanced": [
+        "natsume_mina",
+        "kasuga_(kasuga39)",
+        "riokasen",
+        "chiem"
+      ],
+      "balanced_peak": 0.046941265914971025,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "be2a89e5b60908f307ce2b732de9a08da91b6bb533bb9324e76590b71015bcdd",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "bengus",
+        "iwaserie",
+        "kicchi_(tmgk)",
+        "oggy_(oggyoggy)"
+      ],
+      "fast_peak": 0.06356369378315871,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "bengus",
+        "iwaserie",
+        "kicchi_(tmgk)",
+        "oggy_(oggyoggy)"
+      ],
+      "balanced_peak": 0.3175901665974031,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "bengus",
+        "iwaserie",
+        "kicchi_(tmgk)",
+        "oggy_(oggyoggy)"
+      ],
+      "strict_peak": 0.3175901665974031
+    },
+    {
+      "sha256": "a5369fb8ff26fb07d6afd6cfda1d25659296e8d4a036f4baf8333413456cf21e",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "hoshino_banchou",
+        "oggy_(oggyoggy)",
+        "squemezzo"
+      ],
+      "fast_peak": 0.17801882082119624,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "hoshino_banchou",
+        "hirondo",
+        "squemezzo"
+      ],
+      "balanced_peak": 0.16502634585546674,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "hoshino_banchou",
+        "hirondo",
+        "squemezzo"
+      ],
+      "strict_peak": 0.16502634585546674
+    },
+    {
+      "sha256": "fad42511f052110c531445c9ea1a5922082c276436ade7a4b881de5580024768",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "yuuya_(blue_scarab)",
+        "kitsune-tsuki_(getter)",
+        "muu_(mumumer)",
+        "oggy_(oggyoggy)"
+      ],
+      "fast_peak": 0.4346053177903566,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "kitsune-tsuki_(getter)",
+        "yuuya_(blue_scarab)",
+        "oggy_(oggyoggy)",
+        "muu_(mumumer)"
+      ],
+      "balanced_peak": 0.5255801562061889,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "kitsune-tsuki_(getter)",
+        "yuuya_(blue_scarab)",
+        "oggy_(oggyoggy)",
+        "muu_(mumumer)"
+      ],
+      "strict_peak": 0.5255801562061889
+    },
+    {
+      "sha256": "d74d5f893ad432401ae4d1d68ed0e009f47a01ebffdcbb165cd0ddb6c53575a0",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "natsume_mina",
+        "kishimen_udn",
+        "kasuga_(kasuga39)",
+        "ennui_orz",
+        "hirondo"
+      ],
+      "fast_peak": 0.07640172761107104,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "natsume_mina",
+        "kishimen_udn",
+        "hirondo",
+        "manmi"
+      ],
+      "balanced_peak": 0.06779921217647769,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "e1517f1156472c17ac97a1dfe47fe0723198609536696708f22ba4db6b2ceab4",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "4040_(abonriya)",
+        "bukiko",
+        "kuro_hopper",
+        "isu"
+      ],
+      "fast_peak": 0.9389934231508015,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "4040_(abonriya)",
+        "bukiko",
+        "ebi_tendon",
+        "toshi_(little-fluffy-cloud)"
+      ],
+      "balanced_peak": 0.9501783353127083,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "4040_(abonriya)",
+        "bukiko",
+        "ebi_tendon",
+        "toshi_(little-fluffy-cloud)"
+      ],
+      "strict_peak": 0.9501783353127083
+    },
+    {
+      "sha256": "d8b03dfde9aad88d6186bde6752d459e1ffa7f1a9d5022c95fb355ecd77e6e40",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "kicchi_(tmgk)",
+        "namari_siro",
+        "ennui_orz"
+      ],
+      "fast_peak": 0.2660187943688238,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "kicchi_(tmgk)",
+        "namari_siro",
+        "ennui_orz"
+      ],
+      "balanced_peak": 0.5788303495350935,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "kicchi_(tmgk)",
+        "namari_siro",
+        "ennui_orz"
+      ],
+      "strict_peak": 0.5788303495350935
+    },
+    {
+      "sha256": "dad1d10792b29062f375adb9529cbe4b4da8db26904a2073c92523a5f23972e4",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "hayashiya_zankurou",
+        "mikazuki_neko",
+        "namari_siro"
+      ],
+      "fast_peak": 0.04588049632128902,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "ki_(adotadot)",
+        "mikazuki_neko",
+        "hayashiya_zankurou"
+      ],
+      "balanced_peak": 0.06669816779730853,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "ki_(adotadot)",
+        "mikazuki_neko",
+        "hayashiya_zankurou"
+      ],
+      "strict_peak": 0.06669816779730853
+    },
+    {
+      "sha256": "c6b5885a650c9eb01d8d2aa8f5a3f9fb118ebd6e25b2908eca9cde5fb47edc5b",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "riokasen",
+        "tennouji_masamichi",
+        "hirondo"
+      ],
+      "fast_peak": 0.35314658373627694,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "hirondo",
+        "riokasen",
+        "kicchi_(tmgk)"
+      ],
+      "balanced_peak": 0.5710674939314861,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "oggy_(oggyoggy)",
+        "hirondo",
+        "riokasen",
+        "kicchi_(tmgk)"
+      ],
+      "strict_peak": 0.5710674939314861
+    },
+    {
+      "sha256": "c6bc0317f18ed25c534fcccab6773612a4d35677aa9440bd13410036681bfaa4",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "oggy_(oggyoggy)",
+        "natsume_mina"
+      ],
+      "fast_peak": 0.05474845727073586,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "oggy_(oggyoggy)",
+        "manmi",
+        "kitsune-tsuki_(getter)"
+      ],
+      "balanced_peak": 0.3320610572649449,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "muu_(mumumer)",
+        "oggy_(oggyoggy)",
+        "manmi",
+        "kitsune-tsuki_(getter)"
+      ],
+      "strict_peak": 0.3320610572649449
+    },
+    {
+      "sha256": "29cd4cf499b9266a64ea116eeeedd34094930fc8705119c44bee65e95d965494",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "ikuya_koimori",
+        "hirondo",
+        "mizu",
+        "sadamoto_hokuto",
+        "zubatto_(makoto)"
+      ],
+      "fast_peak": 0.45876127716274007,
+      "balanced": [
+        "ikuya_koimori",
+        "mizu",
+        "hirondo",
+        "kiriu",
+        "sadamoto_hokuto"
+      ],
+      "balanced_peak": 0.4984446451629704,
+      "strict": [
+        "ikuya_koimori",
+        "mizu",
+        "hirondo",
+        "kiriu",
+        "sadamoto_hokuto"
+      ],
+      "strict_peak": 0.4984446451629704
+    },
+    {
+      "sha256": "275c758cf9f04399daf4c53ce9efdcae9df2be4155ee6b1f12b99d4c3d1fc769",
+      "group": "known",
+      "truth": "kasuga_(kasuga39)",
+      "fast": [
+        "kasuga_(kasuga39)",
+        "meranie",
+        "kicchi_(tmgk)",
+        "hikibee",
+        "munbato_(watari_megumi)"
+      ],
+      "fast_peak": 0.06802959856781281,
+      "balanced": [
+        "kasuga_(kasuga39)",
+        "meranie",
+        "kicchi_(tmgk)",
+        "hikibee",
+        "munbato_(watari_megumi)"
+      ],
+      "balanced_peak": 0.21871746406153028,
+      "strict": [
+        "kasuga_(kasuga39)",
+        "meranie",
+        "kicchi_(tmgk)",
+        "hikibee",
+        "munbato_(watari_megumi)"
+      ],
+      "strict_peak": 0.21871746406153028
+    },
+    {
+      "sha256": "4487751e6ce0debe4921dad6f25653d3386a9968bb9be4e75644d21963483176",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "slugbox",
+        "menthako",
+        "kotoba_(1074421015)",
+        "yosola_pl"
+      ],
+      "fast_peak": 0.47834738279421973,
+      "balanced": [
+        "tyson_tan",
+        "slugbox",
+        "menthako",
+        "muzinneki",
+        "halphelt"
+      ],
+      "balanced_peak": 0.46885761118358615,
+      "strict": [
+        "tyson_tan",
+        "slugbox",
+        "menthako",
+        "muzinneki",
+        "halphelt"
+      ],
+      "strict_peak": 0.46885761118358615
+    },
+    {
+      "sha256": "9b3f97e1c3239a3f326d8aec05e50b32f6a9ebdba717579210b836aef593391e",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "kamota_kamosuke",
+        "mentaiko_jojotarou",
+        "min_lona",
+        "gamiani_zero"
+      ],
+      "fast_peak": 0.6738572909727387,
+      "balanced": [
+        "tyson_tan",
+        "kamota_kamosuke",
+        "mentaiko_jojotarou",
+        "min_lona",
+        "gamiani_zero"
+      ],
+      "balanced_peak": 0.7610509091858246,
+      "strict": [
+        "tyson_tan",
+        "kamota_kamosuke",
+        "mentaiko_jojotarou",
+        "min_lona",
+        "gamiani_zero"
+      ],
+      "strict_peak": 0.7610509091858246
+    },
+    {
+      "sha256": "901cd95caac252afbb04644c2cc1d741717c208c580012a7281d39d6e0cca39a",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "teke_(exploration)",
+        "harrymiao",
+        "kondou_totetsu",
+        "miitara"
+      ],
+      "fast_peak": 0.8066660976057665,
+      "balanced": [
+        "tyson_tan",
+        "pjman",
+        "tami_(joemanyodw)",
+        "cryturtle",
+        "atatatatame01"
+      ],
+      "balanced_peak": 0.5597030845080593,
+      "strict": [
+        "tyson_tan",
+        "pjman",
+        "tami_(joemanyodw)",
+        "cryturtle",
+        "atatatatame01"
+      ],
+      "strict_peak": 0.5597030845080593
+    },
+    {
+      "sha256": "9658204616a1b0af29a2d281a3279166ad634ec4a92329ee8843b04dcca8b9f3",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "niking",
+        "harrymiao",
+        "okame_nin",
+        "rae_(hexedwithluck)"
+      ],
+      "fast_peak": 0.946654693405804,
+      "balanced": [
+        "tyson_tan",
+        "crrispy_shark",
+        "irple",
+        "harrymiao",
+        "mumechi"
+      ],
+      "balanced_peak": 0.7466683974351889,
+      "strict": [
+        "tyson_tan",
+        "crrispy_shark",
+        "irple",
+        "harrymiao",
+        "mumechi"
+      ],
+      "strict_peak": 0.7466683974351889
+    },
+    {
+      "sha256": "b05e5d8f0b76ef382e5a646c2c0cb873ed17a4ecba962c2410e079efa4d4239c",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "teru_by_m",
+        "captain_kirb",
+        "xaxaxa",
+        "harrymiao"
+      ],
+      "fast_peak": 0.9641364866472526,
+      "balanced": [
+        "tyson_tan",
+        "harrymiao",
+        "harumomo_(@harumomo123456)",
+        "tsukkon",
+        "temmie_chang"
+      ],
+      "balanced_peak": 0.9450900031749201,
+      "strict": [
+        "tyson_tan",
+        "harrymiao",
+        "harumomo_(@harumomo123456)",
+        "tsukkon",
+        "temmie_chang"
+      ],
+      "strict_peak": 0.9450900031749201
+    },
+    {
+      "sha256": "9733c4f1e4cf6ffe0c11fa3285c2e97c4fc85f1b96b4106a3a91919880863c8a",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "nashimochi_4",
+        "yj0i0",
+        "gloss_(hotglossed)",
+        "tokiwa757"
+      ],
+      "fast_peak": 0.05935204592937336,
+      "balanced": [
+        "tyson_tan",
+        "nashimochi_4",
+        "yj0i0",
+        "okame_nin",
+        "gloss_(hotglossed)"
+      ],
+      "balanced_peak": 0.039836564558097864,
+      "strict": [
+        "tyson_tan",
+        "nashimochi_4",
+        "yj0i0",
+        "okame_nin",
+        "gloss_(hotglossed)"
+      ],
+      "strict_peak": 0.039836564558097864
+    },
+    {
+      "sha256": "02b62e1f576ec6502ba99047ac4b71b7a59597b9fa6aa467eed90cebc99b043e",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "idkuroi",
+        "okame_nin",
+        "cancell",
+        "yed_(yedsilent)"
+      ],
+      "fast_peak": 0.3369412205897446,
+      "balanced": [
+        "tyson_tan",
+        "okame_nin",
+        "idkuroi",
+        "cancell",
+        "kazana_(sakuto)"
+      ],
+      "balanced_peak": 0.5378834922506653,
+      "strict": [
+        "tyson_tan",
+        "okame_nin",
+        "idkuroi",
+        "cancell",
+        "kazana_(sakuto)"
+      ],
+      "strict_peak": 0.5378834922506653
+    },
+    {
+      "sha256": "300c1d977779d66461d2ea2ca97281caa2b93b6c8be9b38a73ba72cf562c4bf4",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "minuspal",
+        "inkune",
+        "buzzsaw_(basso)",
+        "captain_kirb"
+      ],
+      "fast_peak": 0.03041272594579729,
+      "balanced": [
+        "tyson_tan",
+        "minuspal",
+        "halphelt",
+        "inkune",
+        "menrui+alpha"
+      ],
+      "balanced_peak": 0.13970664648596162,
+      "strict": [
+        "tyson_tan",
+        "minuspal",
+        "halphelt",
+        "inkune",
+        "menrui+alpha"
+      ],
+      "strict_peak": 0.13970664648596162
+    },
+    {
+      "sha256": "d1910c803807679b2102d17ee2541393f122598479528f14f145ed29ba0200a4",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "haruo_(clownberry)",
+        "nagimiso",
+        "amehatobook",
+        "nn_(eogks)"
+      ],
+      "fast_peak": 0.2740779135837992,
+      "balanced": [
+        "tyson_tan",
+        "amehatobook",
+        "haruo_(clownberry)",
+        "sasurai_susuki",
+        "okayu_(headless)"
+      ],
+      "balanced_peak": 0.24529436475863975,
+      "strict": [
+        "tyson_tan",
+        "amehatobook",
+        "haruo_(clownberry)",
+        "sasurai_susuki",
+        "okayu_(headless)"
+      ],
+      "strict_peak": 0.24529436475863975
+    },
+    {
+      "sha256": "5cc25f84a656d6bbbdfb8b814f390053543bae24925e4f6d02aff1b47c59acd6",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "koso2023",
+        "yan531",
+        "ceroro",
+        "shingetsu_(doru0222)"
+      ],
+      "fast_peak": 0.8029076228530987,
+      "balanced": [
+        "tyson_tan",
+        "menrui+alpha",
+        "koso2023",
+        "yan531",
+        "ceroro"
+      ],
+      "balanced_peak": 0.8029387236001999,
+      "strict": [
+        "tyson_tan",
+        "menrui+alpha",
+        "koso2023",
+        "yan531",
+        "ceroro"
+      ],
+      "strict_peak": 0.8029387236001999
+    },
+    {
+      "sha256": "1072de3187e06d8b6ab29dc7478a4775ede55b77f1f4661bed29fb8aeb7280a8",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "kame_(3t)",
+        "hikyou_takarasou",
+        "koharu2.5",
+        "buzzsaw_(basso)"
+      ],
+      "fast_peak": 0.5693189118445333,
+      "balanced": [
+        "tyson_tan",
+        "kame_(3t)",
+        "buzzsaw_(basso)",
+        "gamza",
+        "halphelt"
+      ],
+      "balanced_peak": 0.6747766894238938,
+      "strict": [
+        "tyson_tan",
+        "kame_(3t)",
+        "buzzsaw_(basso)",
+        "gamza",
+        "halphelt"
+      ],
+      "strict_peak": 0.6747766894238938
+    },
+    {
+      "sha256": "616a29217fd60684c00877fcd5ea479f66e0409ea5c8cebba25735db12b85143",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "halphelt",
+        "guratan",
+        "marnie_(marnielovesyou)",
+        "liyart"
+      ],
+      "fast_peak": 0.7638589587404265,
+      "balanced": [
+        "tyson_tan",
+        "halphelt",
+        "wu_lun_wujin",
+        "guratan",
+        "sorrysap"
+      ],
+      "balanced_peak": 0.8595099170759404,
+      "strict": [
+        "tyson_tan",
+        "halphelt",
+        "wu_lun_wujin",
+        "guratan",
+        "sorrysap"
+      ],
+      "strict_peak": 0.8595099170759404
+    },
+    {
+      "sha256": "1aac817eab4439031455f67dd54db2f93b648b96c3318c80cec6f380c947cd4d",
+      "group": "known",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "niking",
+        "uza_(hellme)",
+        "ireading",
+        "breadgunn"
+      ],
+      "fast_peak": 0.5876896371662801,
+      "balanced": [
+        "tyson_tan",
+        "uza_(hellme)",
+        "niking",
+        "magiace",
+        "ireading"
+      ],
+      "balanced_peak": 0.6321014763401475,
+      "strict": [
+        "tyson_tan",
+        "uza_(hellme)",
+        "niking",
+        "magiace",
+        "ireading"
+      ],
+      "strict_peak": 0.6321014763401475
+    },
+    {
+      "sha256": "654e7b3d5e1646276b641d7d39478251dd7d197b105c4c41dd7139def61246a0",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "phdpigeon",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "icon_315",
+        "mpien"
+      ],
+      "fast_peak": 0.15390541950185946,
+      "balanced": [
+        "phdpigeon",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "mpien",
+        "icon_315"
+      ],
+      "balanced_peak": 0.13835811050338837,
+      "strict": [
+        "phdpigeon",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "mpien",
+        "icon_315"
+      ],
+      "strict_peak": 0.13835811050338837
+    },
+    {
+      "sha256": "9b1ea92cd4c456a19761e2709da38f2de82657dfed7530a7de5535a5e00a21ca",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "miwa_(ahyuck)",
+        "holykoshi",
+        "james_turner",
+        "keenbiscuit",
+        "fukidashi_cotton"
+      ],
+      "fast_peak": 0.04293117664158763,
+      "balanced": [
+        "miwa_(ahyuck)",
+        "james_turner",
+        "holykoshi",
+        "keenbiscuit",
+        "fukidashi_cotton"
+      ],
+      "balanced_peak": 0.04513274641362793,
+      "strict": [
+        "miwa_(ahyuck)",
+        "james_turner",
+        "holykoshi",
+        "keenbiscuit",
+        "fukidashi_cotton"
+      ],
+      "strict_peak": 0.04513274641362793
+    },
+    {
+      "sha256": "ae8960f6500ef45e0a9fe2b8178c06a7ae0a95c658b9d23e9b8a2dabb96a6ce3",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "phdpigeon",
+        "mpien",
+        "superappleman",
+        "goma_(gomasamune)"
+      ],
+      "balanced_peak": 0.5000017215787238,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "4a9cf3fa07c68bd0866e1c59ad6b862e75fa0a202c07dc8b93e1b3ac2a60ef2c",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [],
+      "balanced_peak": null,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "0513f60d4a7cdab77f9c309a2e6a625d91fdb5ab8bd74c3d2182f644586302eb",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "0679b396c7a9c308cae8305de5e1190380ee9bf2f3577af42b86ebc87b35aaff",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "8704d2566e1ba58b5270dc1238336dc35aefb20f104a3eab1f655d71366f19db",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "182fc262128403735518e94cec168c5eebb526263436d0d17bbf32620538f2df",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "james_turner",
+        "phdpigeon",
+        "fukidashi_cotton",
+        "wisgarus",
+        "miyoshi_yoshimi"
+      ],
+      "fast_peak": 0.2835791835951697,
+      "balanced": [
+        "james_turner",
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miyoshi_yoshimi",
+        "wisgarus"
+      ],
+      "balanced_peak": 0.2916881294185626,
+      "strict": [
+        "james_turner",
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miyoshi_yoshimi",
+        "wisgarus"
+      ],
+      "strict_peak": 0.2916881294185626
+    },
+    {
+      "sha256": "1972b505acb64b046861eb8f1523a5a6dc626473348a5e8d6cc4ec38b717b000",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "wandu_mook",
+        "kurousagi_yuu",
+        "kawai_masaki",
+        "imada_hidehito"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "miwa_(ahyuck)",
+        "nikov",
+        "hitofutarai",
+        "kashinoki_(koaaski)"
+      ],
+      "balanced_peak": 0.500013868289094,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "4815452ede82754ba8b4ab6d3613b53ca9499e6607bd5414fb46c3f61c78d9fb",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "eeb2e8f1cd67af832c511b435a94c525dca76aab43331adc3938a96cef413566",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "yatsunote",
+        "bear_ringer"
+      ],
+      "fast_peak": 0.22524881697341467,
+      "balanced": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "yatsunote",
+        "bear_ringer"
+      ],
+      "balanced_peak": 0.28161426688110636,
+      "strict": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "yatsunote",
+        "bear_ringer"
+      ],
+      "strict_peak": 0.28161426688110636
+    },
+    {
+      "sha256": "65ed2bf1086a7c37ac52aab2d0521b97700e2a7aff4b2e65537ba4827ca54093",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "af5b69bd6d53921570ed05f75f116e5ac96f97aade5f51afa0fb7829b08e99be",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "miwa_(ahyuck)",
+        "kinubari_nerune",
+        "kaorin_minogue",
+        "ake_blood",
+        "kiana_mai"
+      ],
+      "fast_peak": 0.041788491742339604,
+      "balanced": [
+        "miwa_(ahyuck)",
+        "kinubari_nerune",
+        "ake_blood",
+        "kaorin_minogue",
+        "gribberoni"
+      ],
+      "balanced_peak": 0.03008712037098216,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "8d9774b94a5abc1137d2d01291ef95e5732aeae6912ba09f01e45a0e34aa9b40",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "miwa_(ahyuck)",
+        "fukidashi_cotton",
+        "phdpigeon",
+        "agus999",
+        "james_turner"
+      ],
+      "fast_peak": 0.11555924521275718,
+      "balanced": [
+        "miwa_(ahyuck)",
+        "fukidashi_cotton",
+        "james_turner",
+        "agus999",
+        "phdpigeon"
+      ],
+      "balanced_peak": 0.17300857643391004,
+      "strict": [
+        "miwa_(ahyuck)",
+        "fukidashi_cotton",
+        "james_turner",
+        "agus999",
+        "phdpigeon"
+      ],
+      "strict_peak": 0.17300857643391004
+    },
+    {
+      "sha256": "21b3ac871316dd3145b463c6c6544acb0c5166ef552d546d70fee0ff113408af",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "kiana_mai",
+        "artsy-rc",
+        "hinata_kanata",
+        "mpien",
+        "keenbiscuit"
+      ],
+      "fast_peak": 0.12816683824779745,
+      "balanced": [
+        "kiana_mai",
+        "mpien",
+        "artsy-rc",
+        "hinata_kanata",
+        "muds"
+      ],
+      "balanced_peak": 0.10784496897789668,
+      "strict": [
+        "kiana_mai",
+        "mpien",
+        "artsy-rc",
+        "hinata_kanata",
+        "muds"
+      ],
+      "strict_peak": 0.10784496897789668
+    },
+    {
+      "sha256": "d4bbb4ca946c16052a1786348cfa7e826fc5d14feabb6e62d9ff0f3ef87a8914",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "shitacemayo"
+      ],
+      "fast_peak": 0.2691001885974118,
+      "balanced": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "shitacemayo"
+      ],
+      "balanced_peak": 0.24140490805559717,
+      "strict": [
+        "phdpigeon",
+        "fukidashi_cotton",
+        "miwa_(ahyuck)",
+        "james_turner",
+        "shitacemayo"
+      ],
+      "strict_peak": 0.24140490805559717
+    },
+    {
+      "sha256": "bcb56aaeeef31c388eaa5d6341934f894f7ee78f2dcab7df6f78e497d507a13e",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "kawai_masaki",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [],
+      "balanced_peak": null,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "7a28165e126eb929e71505cdc5c2983b07f64ef1dd2f1596b04d37acd2f14445",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [],
+      "balanced_peak": null,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "ef600dd392215d1a4ad2a29ea58c97b508849e56d2391ff98d7406f392c0e787",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "phdpigeon",
+        "goma_(gomasamune)",
+        "fukidashi_cotton",
+        "chroneco",
+        "mpien"
+      ],
+      "fast_peak": 0.18178263704524808,
+      "balanced": [
+        "phdpigeon",
+        "goma_(gomasamune)",
+        "fukidashi_cotton",
+        "mpien",
+        "kurashiki_nanka"
+      ],
+      "balanced_peak": 0.14473497727375456,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "526a9c9ddc58ba6d80dfe7001ff8662aacf6a4a4d8bb6926e761ab577bae5276",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "phdpigeon",
+        "rizu_(rizunm)",
+        "goma_(gomasamune)",
+        "5health",
+        "gribberoni"
+      ],
+      "fast_peak": 0.16457795125233277,
+      "balanced": [
+        "phdpigeon",
+        "rizu_(rizunm)",
+        "5health",
+        "goma_(gomasamune)",
+        "ouran"
+      ],
+      "balanced_peak": 0.19213312989776615,
+      "strict": [
+        "phdpigeon",
+        "rizu_(rizunm)",
+        "5health",
+        "goma_(gomasamune)",
+        "ouran"
+      ],
+      "strict_peak": 0.19213312989776615
+    },
+    {
+      "sha256": "73ff44d1ed1288663931bf8457c26b12b8ff53ccb81c086755244c79d396673d",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "fast_peak": 1.0,
+      "balanced": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "balanced_peak": 1.0,
+      "strict": [
+        "hide448",
+        "'o'ne",
+        "+1_(yakusoku0722)",
+        ".com_(bot_com1)",
+        ".l.l"
+      ],
+      "strict_peak": 1.0
+    },
+    {
+      "sha256": "d28574ae936d21cd5ce8caa734f5abf04d7d552916d3f7d68f38acb72b09e361",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "marui_ryuu_(ai_wa_kurayami)",
+        "kurosu_tsugutoshi",
+        "tamaki_nozomu",
+        "johnrokk",
+        "natsukon"
+      ],
+      "fast_peak": 0.056510983552953184,
+      "balanced": [
+        "marui_ryuu_(ai_wa_kurayami)",
+        "tamaki_nozomu",
+        "kurosu_tsugutoshi",
+        "johnrokk",
+        "natsukon"
+      ],
+      "balanced_peak": 0.06511165659442598,
+      "strict": [
+        "marui_ryuu_(ai_wa_kurayami)",
+        "tamaki_nozomu",
+        "kurosu_tsugutoshi",
+        "johnrokk",
+        "natsukon"
+      ],
+      "strict_peak": 0.06511165659442598
+    },
+    {
+      "sha256": "3b4abe00f6735fde0de67b007d00cb21cc061d79a0d6c1e3a6f5c4c5319ce820",
+      "group": "other_illustrations",
+      "truth": null,
+      "fast": [
+        "john_(nakoto)",
+        "feiton",
+        "gurageida",
+        "haruto_(hirokazu1001)",
+        "rantana_(lalalalackluster)"
+      ],
+      "fast_peak": 0.010938156522040873,
+      "balanced": [
+        "taiga_mahoukan",
+        "john_(nakoto)",
+        "gurageida",
+        "feiton",
+        "rindou_(p41neko)"
+      ],
+      "balanced_peak": 0.009188870024833791,
+      "strict": [],
+      "strict_peak": null
+    },
+    {
+      "sha256": "f5a2787eb4ec921ece9f0553c1ccd96f570ea8ba4cd6211cc6a909d935acba29",
+      "group": "transfer_test",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "halphelt",
+        "gribberoni",
+        "slugbox",
+        "kekitopu"
+      ],
+      "fast_peak": 0.028653192785969808,
+      "balanced": [
+        "tyson_tan",
+        "halphelt",
+        "slugbox",
+        "rizu_(rizunm)",
+        "gribberoni"
+      ],
+      "balanced_peak": 0.17909721700227127,
+      "strict": [
+        "tyson_tan",
+        "halphelt",
+        "slugbox",
+        "rizu_(rizunm)",
+        "gribberoni"
+      ],
+      "strict_peak": 0.17909721700227127
+    },
+    {
+      "sha256": "863d2b9d7281f3c12e50f4834b7547cef682a10920878034272e261aabc6decc",
+      "group": "transfer_test",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "nocras",
+        "aoi_kujira",
+        "jong_tu",
+        "harusame_(rueken)"
+      ],
+      "fast_peak": 0.15865020489859574,
+      "balanced": [
+        "tyson_tan",
+        "aoi_kujira",
+        "mai_(xskdizzy)",
+        "blvefo9",
+        "nocras"
+      ],
+      "balanced_peak": 0.1496177734079963,
+      "strict": [
+        "tyson_tan",
+        "aoi_kujira",
+        "mai_(xskdizzy)",
+        "blvefo9",
+        "nocras"
+      ],
+      "strict_peak": 0.1496177734079963
+    },
+    {
+      "sha256": "c378ef83c81361447cf5d7d32d3f66419c8f736030fc0704d1eafee77f86dcfc",
+      "group": "transfer_test",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "meziro001",
+        "sokimi_(sosojovan)",
+        "wkar",
+        "lilac_(p-f_easy)"
+      ],
+      "fast_peak": 0.5054813543043649,
+      "balanced": [
+        "tyson_tan",
+        "meziro001",
+        "sokimi_(sosojovan)",
+        "wkar",
+        "kazana_(sakuto)"
+      ],
+      "balanced_peak": 0.7148996283000875,
+      "strict": [
+        "tyson_tan",
+        "meziro001",
+        "sokimi_(sosojovan)",
+        "wkar",
+        "kazana_(sakuto)"
+      ],
+      "strict_peak": 0.7148996283000875
+    },
+    {
+      "sha256": "b72720a7881fcf9c65e74fbe2fc3fcfe3b2a251a4bef7cbd60b7474d20582275",
+      "group": "transfer_test",
+      "truth": "tyson_tan",
+      "fast": [
+        "tyson_tan",
+        "meziro001",
+        "tsujisaki_(coa3)",
+        "liyart",
+        "venusflower"
+      ],
+      "fast_peak": 0.10159402058992494,
+      "balanced": [
+        "tyson_tan",
+        "vashperado",
+        "meziro001",
+        "jiro_(ninetysix)",
+        "bigdad"
+      ],
+      "balanced_peak": 0.08050953461066847,
+      "strict": [
+        "tyson_tan",
+        "vashperado",
+        "meziro001",
+        "jiro_(ninetysix)",
+        "bigdad"
+      ],
+      "strict_peak": 0.08050953461066847
+    }
+  ]
+}

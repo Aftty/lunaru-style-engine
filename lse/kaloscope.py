@@ -129,9 +129,12 @@ def _rank(logits, labels, limit, min_score):
 class Kaloscope:
     """Read only the verified local files. Scores rank classes, not authorship."""
 
-    def __init__(self, directory: Path):
-        self.labels = load_labels(directory / "mapping.csv")
-        model = directory / "kaloscope.onnx"
+    def __init__(self, directory: Path, *, model=None, mapping=None):
+        self.labels = load_labels(
+            mapping if mapping is not None else directory / "mapping.csv"
+        )
+        if model is None:
+            model = directory / "kaloscope.onnx"
         with model.open("rb") as stream:
             self.sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
         if self.sha256 == MODEL_SHA256:

@@ -1,6 +1,6 @@
 {
   "name": "lse-runtime-check",
-  "version": "4.0.0-alpha.1",
+  "version": "5.0.0-beta.1",
   "type": "module",
   "private": true,
   "dependencies": {"onnxruntime-web": "1.23.2"},

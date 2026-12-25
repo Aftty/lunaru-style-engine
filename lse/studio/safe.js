@@ -29,7 +29,7 @@ function safeResult(visual, id) {
     score_type: null,
     candidates: [],
   }
-  const match = safe.exact.posts.find((post) => post.sha256 === id)
+  const match = safe.exact?.posts.find((post) => post.sha256 === id)
   if (visual.low_information) result.reason = "low_information"
   else if (!globalThis.crypto?.subtle) result.reason = "unsupported"
   else if (match) {
@@ -48,7 +48,14 @@ function tagLine(entry) {
   a.title = site + " 일반 등급 검색"
   if (entry.rank) div.append(el("span", String(entry.rank), "rank"))
   div.append(a)
-  if (entry.score !== undefined) div.append(el("span", entry.score.toFixed(4), "metric"))
+  if (entry.score !== undefined)
+    div.append(
+      el(
+        "span",
+        safe.v5 && entry.score < 0.0001 ? entry.score.toExponential(2) : entry.score.toFixed(4),
+        "metric",
+      ),
+    )
   const btn = el("button", "복사")
   btn.setAttribute("aria-label", entry.tag + " 복사")
   btn.onclick = () => copy(entry.tag)
@@ -87,10 +94,12 @@ function safeRanks(r) {
     link.rel = "noopener noreferrer"
     $("basis").append(link)
   }
+  if (safe.v5) drawV5(r)
   $("save").disabled = r.status === "running"
   globalThis.v3Refresh?.(r)
 }
 function artistScores(values, peak, total) {
+  if (safe.v5) return topArtists(values, peak, total)
   const artists = new Map()
   // Iterate in class order so class_ids stay sorted and a tied group keeps the first ID.
   values.forEach((logit, id) => {
@@ -122,7 +131,7 @@ function applyScores() {
   const r = current.result,
     values = current.logits
   const limit = Number($("topk").value),
-    min = Number($("cutoff").value)
+    min = Math.min(1, Math.max(0, Number($("cutoff").value) || 0))
   const peak = values.reduce((a, b) => Math.max(a, b), -Infinity),
     total = values.reduce((n, v) => n + Math.exp(v - peak), 0)
   Object.assign(r, {
@@ -137,13 +146,15 @@ function applyScores() {
   delete r.view_candidates
   let rows
   if (danbooru) {
-    r.views = 2
-    r.agreement_only = Boolean($("agreementOnly").checked)
+    r.views = safe.v5 && !current.viewWinners ? 1 : 2
+    r.agreement_only = safe.v5 ? $("mode").value === "strict" : Boolean($("agreementOnly").checked)
     if (safe.print_guard?.vectors.some((x) => dot(current.vector, x) >= safe.print_guard.threshold)) {
       r.reason = "print_reference"
       return safeRanks(r)
     }
-    rows = artistScores(values, peak, total)
+    rows = safe.v5
+      ? (current.topRows ??= artistScores(values, peak, total))
+      : artistScores(values, peak, total)
     if (rows.length > 1 && rows[0].score - rows[1].score <= 1e-7) return safeRanks(r)
   } else {
     const ids = Array.from(values.keys()).sort((a, b) => values[b] - values[a])
@@ -178,6 +189,7 @@ function applyScores() {
 }
 function runSafe(data) {
   if (!loaded || !data || !["model_required", "failed"].includes(data.result.reason)) return
+  if (safe.v5) return runV5(data)
   if (!data.tensor || (danbooru && !data.fullTensor)) {
     data.result.reason = "no_clear_match"
     safeRanks(data.result)
@@ -202,7 +214,9 @@ function unload(message, failed = false) {
   $("modelState").textContent = message
   $("chooseModel").textContent = "모델 선택"
   $("setup").hidden = false
+  if (safe.v5) modelPanel(false)
   if (current?.result.status === "running" || current?.logits) {
+    delete current.topRows
     delete current.logits
     delete current.viewWinners
     const r = current.result
@@ -217,6 +231,7 @@ function unload(message, failed = false) {
     ])
       delete r[key]
     Object.assign(r, safeResult(r.visual))
+    if (safe.v5) clearV5(r)
     if (failed) r.reason = "failed"
     safeRanks(r)
   }
@@ -232,7 +247,7 @@ function decodeBinary(text) {
 // Store only a verified user-selected model. Never persist query images or filenames.
 function weightCache(action, file) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("lunaru-kaloscope-v3", 1)
+    const open = indexedDB.open(safe.v5 ? "lunaru-kaloscope-v5" : "lunaru-kaloscope-v3", 1)
     open.onupgradeneeded = () => open.result.createObjectStore("models")
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
@@ -289,9 +304,9 @@ async function restoreWeight() {
   }
 }
 function loadModel(file, restored = false, retry = false) {
-  if (!file) return
+  if (!file || runner) return
   const entry = Object.entries(safe.weights).find(([, spec]) => spec.size === file.size)
-  if (!entry) return unload("지원하는 Kaloscope 2.0 ONNX 파일의 크기와 다릅니다.")
+  if (!entry) return unload("지원하는 Kaloscope 2.0 모델의 크기와 다릅니다.")
   if (!globalThis.crypto?.subtle) return unload("파일 검증을 지원하는 브라우저에서 열어 주세요.")
   const [precision, spec] = entry
   const remember = !restored && $("rememberModel").checked
@@ -318,7 +333,15 @@ function loadModel(file, restored = false, retry = false) {
       moduleUrl = blobUrl(decodeBinary(runtime.runtime))
       const binary = decodeBinary(gpu ? runtime.gzip : safe.wasm)
       active.postMessage(
-        { file, moduleUrl, binary, hash: spec.sha256, gpu, compressed: gpu || safe.compressed },
+        {
+          file,
+          moduleUrl,
+          binary,
+          hash: spec.sha256,
+          header: spec.header,
+          gpu,
+          compressed: gpu || safe.compressed,
+        },
         [binary.buffer],
       )
       if (gpu) inferenceTimeout = setTimeout(() => failed("GPU 초기화 시간 초과"), 60000)
@@ -339,15 +362,24 @@ function loadModel(file, restored = false, retry = false) {
       if (data.ready) {
         clearTimeout(inferenceTimeout)
         loaded = true
+        active.offscreen = data.offscreen
         active.mode = { provider: gpu ? "webgpu+wasm" : "wasm", precision, fallback: retry }
         $("modelState").textContent =
           "모델 준비 완료 · " + precision.toUpperCase() + (gpu ? " · WebGPU + WASM" : " · WASM")
         $("chooseModel").textContent = "모델 해제"
+        if (safe.v5) modelPanel(true)
         if (remember) saveWeight(file)
         runSafe(current)
-      } else if (data.serial === current?.job) {
+      } else if (current && data.serial === current.job) {
         clearTimeout(inferenceTimeout)
+        if (data.empty) {
+          current.result.status = "unknown"
+          current.result.reason = "low_information"
+          return safeRanks(current.result)
+        }
+        if (safe.v5) current.completed = performance.now()
         current.result.runtime = active.mode
+        delete current.topRows
         current.logits = data.scores
         current.viewWinners = data.full ? [data.center, data.full].map(viewWinner) : null
         applyScores()
@@ -359,7 +391,7 @@ function loadModel(file, restored = false, retry = false) {
         if (gpu) inferenceTimeout = setTimeout(() => failed("GPU 추론 시간 초과"), 60000)
       }
       inferenceTimeout = setTimeout(() => failed("GPU 확인 시간 초과"), 5000)
-      active.postMessage({ probe: true })
+      active.postMessage({ probe: true, mobile: !!spec.header })
     } else start(false)
   } catch (e) {
     failed("모델 준비에 실패했습니다. " + e.message)
@@ -373,15 +405,21 @@ function searchTags() {
         .sort((a, b) => Number(b.startsWith(term)) - Number(a.startsWith(term)) || a.length - b.length)
     : []
   const names = [...new Set(matches.map((n) => tagAliases.get(n) ?? n))]
-  $("tagList").replaceChildren(...names.slice(0, 8).map((t) => tagLine(tagRecord(t))))
+  $("tagList").replaceChildren(
+    ...names.slice(0, 8).map((t) => {
+      const line = tagLine(tagRecord(t))
+      if (safe.v5) line.querySelector("a").after(el("small", groups5.has(t) ? "분류 가능" : "검색 전용"))
+      return line
+    }),
+  )
   $("tagCount").textContent = term
     ? "검색 결과 " + names.length.toLocaleString("ko") + "개" + (names.length > 8 ? " · 첫 8개 표시" : "")
     : "작가 태그 " +
       tagIndex.size.toLocaleString("ko") +
       (danbooru
-        ? "개 · 별칭 " + tagAliases.size.toLocaleString("ko") + "개 · 연결된 출력 "
+        ? "개 · 별칭 " + tagAliases.size.toLocaleString("ko") + "개 · 자동 분류 "
         : "개 · 모델과 일치 ") +
-      safe.classes.filter(Boolean).length.toLocaleString("ko") +
+      (safe.artists || safe.classes.filter(Boolean).length).toLocaleString("ko") +
       "개"
 }
 $("chooseModel").onclick = () => (runner ? unload("모델을 해제했습니다.") : $("weights").click())
@@ -389,8 +427,10 @@ $("weights").onchange = (e) => {
   loadModel(e.target.files[0])
   e.target.value = ""
 }
-$("agreementControl").hidden = !danbooru
-$("agreementOnly").onchange = $("cutoff").onchange = $("topk").onchange = applyScores
+if (!safe.v5) {
+  $("agreementControl").hidden = !danbooru
+  $("agreementOnly").onchange = $("cutoff").onchange = $("topk").onchange = applyScores
+}
 $("tagQuery").oninput = searchTags
 $("about").textContent = "Lunaru · " + site + " " + safe.checked_utc
 if (danbooru) $("tagLabel").textContent = "Danbooru 작가 태그·별칭 검색"
@@ -403,8 +443,8 @@ $("intro").hidden = true
 $("status").textContent = site
 $("reason").textContent =
   "이미지를 열면 등록 원본 " +
-  safe.exact.posts.length +
+  safe.exact?.posts.length +
   "점과 대조합니다. 다른 그림은 모델을 선택해 작가 태그를 추정할 수 있습니다."
 searchTags()
 showTab("ranking")
-if (safe.weights) restoreWeight()
+if (safe.weights && !safe.v5) restoreWeight()

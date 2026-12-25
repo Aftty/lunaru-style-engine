@@ -6,12 +6,12 @@ function prepareKaloscope({ width, height, data }, full = false) {
   const panorama = !full && Math.max(width, height) > 8 * short
   // Match Pillow's round-to-even centering for both views.
   const even = (x) => (x % 1 === 0.5 ? 2 * Math.round(x / 2) : Math.round(x))
+  const resized = (extent) =>
+    full ? Math.max(1, even((extent / Math.max(width, height)) * side)) : Math.floor((extent * 497) / short)
   function axis(length) {
     const extent = panorama ? short : length
     const offset = Math.floor((length - extent) / 2)
-    const n = full
-      ? Math.max(1, even((extent / Math.max(width, height)) * side))
-      : Math.floor((extent * 497) / short)
+    const n = resized(extent)
     const step = extent / n,
       filter = Math.max(1, step)
     const edge = (n - side) / 2,
@@ -35,8 +35,13 @@ function prepareKaloscope({ width, height, data }, full = false) {
       }
     })
   }
-  const cols = axis(width),
-    rows = axis(height),
+  // Pillow 13 filters the long vertical axis first for tall portraits.
+  // Change strides rather than allocating a second full-resolution bitmap.
+  const dy = height - resized(height)
+  const vertical = !panorama && dy > 0 && dy > 2 * (width - resized(width))
+  const stride = vertical ? width * 4 : 4
+  const cols = axis(vertical ? height : width),
+    rows = axis(vertical ? width : height),
     C = 3 * side
   const clip = (a) => Math.max(0, Math.min(255, Math.floor((a + 2097152) / 4194304)))
   const plane = side * side,
@@ -55,10 +60,10 @@ function prepareKaloscope({ width, height, data }, full = false) {
         continue
       }
       const { first, kernel } = cols[x]
-      const base = (y * width + first) * 4
+      const base = (vertical ? first * width + y : y * width + first) * 4
       for (let c = 0; c < 3; c++) {
         let s = 0
-        for (let k = 0; k < kernel.length; k++) s += data[base + 4 * k + c] * kernel[k]
+        for (let k = 0; k < kernel.length; k++) s += data[base + stride * k + c] * kernel[k]
         a[x * 3 + c] = clip(s)
       }
     }
@@ -76,7 +81,8 @@ function prepareKaloscope({ width, height, data }, full = false) {
         c = i % 3
       lo[c] = Math.min(lo[c], v)
       hi[c] = Math.max(hi[c], v)
-      out[c * plane + y * side + Math.floor(i / 3)] = Math.fround(
+      const x = Math.floor(i / 3)
+      out[c * plane + (vertical ? x * side + y : y * side + x)] = Math.fround(
         Math.fround(Math.fround(v / 255) - mu[c]) / sigma[c],
       )
     }

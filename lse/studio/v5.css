@@ -1,0 +1,273 @@
+#safeModel {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #433853;
+  border-radius: 16px;
+  background: linear-gradient(118deg, #282139, #191921);
+}
+#safeModel small {
+  font: 600 11px/1.7 var(--mono);
+  color: var(--accent);
+  letter-spacing: 0.09em;
+}
+#safeModel h3 {
+  font-size: 17px;
+}
+#safeModel h3 strong {
+  font: 600 17px var(--mono);
+}
+#cacheStatus:empty {
+  display: none;
+}
+#forgetModel {
+  color: var(--accent);
+  min-height: 40px;
+  flex-shrink: 0;
+}
+#safeModel .options {
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+#safeModel label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#tuning {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+#tuning label {
+  color: var(--quiet);
+  font-size: 13px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#tuning input,
+#tuning select {
+  width: 100%;
+  min-width: 0;
+  background: #1d1c27;
+  border: 1px solid #3b3949;
+  border-radius: 10px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  height: 44px;
+}
+#modeInfo {
+  font-size: 12px;
+  margin-top: 7px;
+}
+#rankActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 15px 0;
+}
+#rankActions button {
+  border: 1px solid #464254;
+  border-radius: 10px;
+  color: var(--accent);
+}
+#editTags {
+  background: #302840;
+}
+#reason {
+  font-size: 14px;
+  line-height: 1.5;
+}
+#reason.weak {
+  color: #ffbd85;
+}
+#status {
+  color: var(--accent);
+}
+#candidates .tagLine:first-child {
+  background: #231f30;
+  border-radius: 12px;
+  padding: 6px 10px;
+  border: 1px solid #413554;
+}
+#candidates .tagLine {
+  padding: 6px 10px;
+  gap: 8px;
+}
+#candidates .rank {
+  min-width: 17px;
+  text-align: center;
+}
+#candidates .metric {
+  font-size: 12px;
+}
+#candidates a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+#candidates .tagLine button {
+  min-width: 44px;
+  padding-inline: 6px;
+}
+#candidates .tagLine a:after {
+  display: none;
+}
+#hints span {
+  color: var(--ink);
+}
+#chooseModel,
+.tagLine button,
+#rankActions button,
+.right nav button,
+#draft button,
+#myArtists button,
+.actions button {
+  min-height: 44px;
+}
+#chooseModel {
+  flex-shrink: 0;
+}
+#myArtists input {
+  font-size: 16px;
+}
+#myArtists input[type="checkbox"] {
+  vertical-align: middle;
+}
+#warning {
+  font-size: 12px;
+}
+#stage:has(#art[hidden]) {
+  border: 1px dashed #514563;
+}
+#empty {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 850px) {
+  .spread {
+    margin-top: 14px;
+    gap: 18px;
+  }
+  #stage {
+    aspect-ratio: 1.95;
+  }
+  #caption {
+    padding-top: 9px;
+  }
+  #safeModel {
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
+  #safeModel .options {
+    gap: 0 12px;
+  }
+  .actions #save {
+    min-width: 44px;
+  }
+  .right nav button {
+    font-size: 13px;
+  }
+  #tuning {
+    margin-top: 12px;
+  }
+  #tuning select {
+    font-size: 14px;
+  }
+  #ranking > .row {
+    margin: 16px 0 4px;
+  }
+  #credit {
+    font-size: 12px;
+  }
+  #empty small {
+    font-size: 12px;
+  }
+  #draft input:not([type="range"]),
+  #draft textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 375px) {
+  .right nav button {
+    font-size: 12px;
+  }
+  #tuning {
+    gap: 6px;
+  }
+  #tuning select {
+    padding-inline: 5px;
+  }
+  #candidates .tagLine {
+    padding-inline: 6px;
+    gap: 6px;
+  }
+  #safeModel .row {
+    gap: 6px;
+  }
+  #safeModel h3,
+  #safeModel h3 strong {
+    font-size: 15px;
+  }
+  #chooseModel {
+    padding-inline: 10px;
+  }
+}
+#safeModel.connected {
+  margin-top: 12px;
+}
+#safeModel.connected #modelState {
+  color: #8cdec7;
+}
+#tuning {
+  margin-bottom: 0;
+}
+#tagList a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#tagList small {
+  font-size: 11px;
+}
+#cacheStatus {
+  padding-right: 8px;
+}
+#modelState {
+  line-height: 1.55;
+}
+#empty:before {
+  content: "＋";
+  font: 300 26px/1.2 sans-serif;
+  color: #cbaeff;
+}
+@media (max-width: 540px) {
+  .brand:after {
+    content: "V5";
+    font: 600 11px var(--mono);
+    background: #332b45;
+    color: #d7baff;
+    border-radius: 6px;
+    padding: 3px 5px;
+  }
+  .actions button {
+    padding-inline: 8px;
+  }
+  .local {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .brand:after {
+    display: none;
+  }
+}

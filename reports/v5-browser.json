@@ -1,0 +1,123 @@
+{
+  "chromium": "156.0.8078.79",
+  "requests": [],
+  "errors": [],
+  "widths": [
+    320,
+    360,
+    390,
+    768,
+    1200
+  ],
+  "results": [
+    {
+      "index": 0,
+      "mode": "fast",
+      "ms": 1887,
+      "first": "natsume_mina",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.0000022329582001628934
+    },
+    {
+      "index": 0,
+      "mode": "balanced",
+      "ms": 3476,
+      "first": "natsume_mina",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.0000011966586740824736
+    },
+    {
+      "index": 0,
+      "mode": "strict",
+      "ms": 3476,
+      "first": null,
+      "first_match": true,
+      "order_match": true,
+      "score_delta": null
+    },
+    {
+      "index": 1,
+      "mode": "balanced",
+      "ms": 3493,
+      "first": "kasuga_(kasuga39)",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.000017695364626479915
+    },
+    {
+      "index": 12,
+      "mode": "balanced",
+      "ms": 3804,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.000005126224536355917
+    },
+    {
+      "index": 21,
+      "mode": "balanced",
+      "ms": 3572,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 3.009192194314281e-7
+    },
+    {
+      "index": 24,
+      "mode": "balanced",
+      "ms": 3738,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.00000852989421884498
+    },
+    {
+      "index": 24,
+      "mode": "fast",
+      "ms": 1725,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 5.687295597800457e-7
+    },
+    {
+      "index": 1,
+      "mode": "fast",
+      "ms": 1790,
+      "first": "kicchi_(tmgk)",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.000007097206939088441
+    },
+    {
+      "index": 12,
+      "mode": "fast",
+      "ms": 1961,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.000003978690187644851
+    },
+    {
+      "index": 21,
+      "mode": "fast",
+      "ms": 1948,
+      "first": "tyson_tan",
+      "first_match": true,
+      "order_match": true,
+      "score_delta": 0.0000011689222713107128
+    }
+  ],
+  "load_ms": 2119,
+  "runtime": {
+    "provider": "wasm",
+    "precision": "mobile",
+    "fallback": false
+  },
+  "local_region": true,
+  "prompt_export": true,
+  "invalid_input": true,
+  "cache_reload_delete": true
+}

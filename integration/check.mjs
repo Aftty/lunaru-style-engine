@@ -1,13 +1,13 @@
 // Exercise the actual Lunaru shell offline on a throwaway copy, never on a live site.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises"
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { join, resolve, sep } from "node:path"
 import { validateDraft } from "./bridge.mjs"
 const { chromium } = createRequire(new URL("../web/package.json", import.meta.url))("playwright-core")
 
-const [checkout, real] = process.argv.slice(2)
+const [checkout, real, model, sample] = process.argv.slice(2)
 const draft = {
   format: "nai",
   artists: [{ name: "example_artist", weight: 1.2 }],
@@ -27,12 +27,15 @@ addEventListener('message',e=>{
 })
 parent.postMessage({type:"lse:ready"}, location.origin)
 </script><button onclick='parent.postMessage({type:"lse:prompt",draft:${JSON.stringify(draft)}},location.origin)'>Apply</button>`
-await mkdir("runs/v3", { recursive: true })
-const root = await mkdtemp(resolve("runs/v3/lunaru-"))
+await mkdir("runs/integration", { recursive: true })
+const root = await mkdtemp(resolve("runs/integration/lunaru-"))
 const files = join(root, "public")
 await cp(join(checkout, "public"), files, { recursive: true })
 const html = real || join(root, "test.html")
 if (!real) await writeFile(html, mock)
+const studio = real ? await readFile(real, "utf8") : mock
+const version = studio.match(/<title>Lunaru Vision ([45]) /)?.[1] || "3"
+if (model || sample) assert.ok(model && sample && version === "5", "provide V5 HTML, model and test image")
 execFileSync("python", ["scripts/install_lunaru.py", root, html])
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || "/usr/bin/chromium" })
 try {
@@ -51,9 +54,11 @@ try {
     })
     await page.goto("http://localhost/")
     await page.locator('[data-act="analysis"]:visible').first().click()
+    assert.equal(await page.locator('[data-act="lseV3"]').textContent(), "V" + version)
     await page.click('[data-act="lseV3"]')
     const frame = page.frameLocator("#analysis iframe")
     await page.locator("#analysis iframe").waitFor()
+    assert.equal(await page.locator("#analysis iframe").getAttribute("src"), "/lse/v" + version + ".html")
     await page.locator("#analysis [role=status]").waitFor({ state: "hidden" })
     assert.ok(
       await page.evaluate(
@@ -90,12 +95,31 @@ try {
     })
     await page.locator("[data-open]").first().click()
     await page.waitForFunction(() => document.querySelector("#big").naturalWidth > 0)
+    assert.equal(await page.locator('[data-act="lseV3Art"]').textContent(), "이 그림으로 V" + version + " 분석")
     await page.click('[data-act="lseV3Art"]')
     if (real) {
       await frame.locator("#name").filter({ hasText: "lunaru.webp" }).waitFor()
+      let selected = "kasuga_(kasuga39)"
+      if (version === "5") {
+        assert.equal(await frame.locator("#candidates a").count(), 0)
+        assert.equal(await frame.locator("#chooseModel").count(), 1)
+      }
+      if (model) {
+        // Classify the separately licensed fixture, not the gallery preview used for the transfer check.
+        await frame.locator("#file").setInputFiles(sample)
+        await frame.locator("#name").filter({ hasText: sample.split(sep).at(-1) }).waitFor()
+        await frame.locator("#weights").setInputFiles(model)
+        const top = frame.locator("#candidates a").first()
+        await top.waitFor({ timeout: 90000 })
+        selected = (await top.textContent()).trim()
+        assert.ok(selected)
+      }
       await frame.locator('[data-tab="draft"]').click()
-      await frame.locator("#manualTag").fill("kasuga_(kasuga39)")
-      await frame.locator("#addArtist").click()
+      if (model) await frame.locator("#pickArtists button").first().click()
+      else {
+        await frame.locator("#manualTag").fill(selected)
+        await frame.locator("#addArtist").click()
+      }
       await frame.locator("#extraTerms").fill("stars")
       await frame.locator("#negative").fill("test negative")
       const format = width === 390 ? "nai" : "pixai"
@@ -108,7 +132,8 @@ try {
       assert.equal(await page.inputValue("#studioOutput"), expected)
       assert.equal(await page.inputValue('[data-field="negative"]'), "test negative")
       const memory = await page.evaluate(() => JSON.parse(localStorage.getItem("lunaru:drafts2")))
-      assert.equal(memory[format].artists[0].name, "kasuga_(kasuga39)")
+      assert.equal(memory[format].artists[0].name, selected)
+      if (model) console.log("Selected candidate", selected, format)
     } else await frame.getByText("image/webp").waitFor()
     assert.deepEqual(errors, [])
     await page.close()

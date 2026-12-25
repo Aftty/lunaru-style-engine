@@ -65,7 +65,10 @@ def build(model, snapshot, output, credits_file=None):
     page = page.replace("/*ENGINE*/", source("visual.js")).replace(
         "/*APP*/", source("app.js")
     )
-    page = page.replace("/*SAFE_APP*/", source("v4.js") + "\n;\n" + source("v3.js"))
+    page = page.replace(
+        "/*SAFE_APP*/",
+        source("profiles.js") + "\n" + source("v4.js") + "\n;\n" + source("v3.js"),
+    )
     page = page.replace(
         "<!--NOTICES-->",
         '<details class="shell"><summary>모델 학습 자료와 라이선스 · ONNX Runtime Web</summary><pre>'

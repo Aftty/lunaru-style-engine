@@ -1,4 +1,4 @@
-// Imported by the optional Lunaru installer only when the user opens V3.
+// Imported by the optional Lunaru installer only when the user opens the Studio.
 const MAX_IMAGE = 24 * 1024 * 1024
 const fields = ["subject", "background", "light", "composition", "quality"]
 function text(value, limit = 20000) {
@@ -47,17 +47,18 @@ async function currentArt(src, signal) {
   return new File([blob], "lunaru." + type.split("/")[1], { type })
 }
 
-export function mountV3(host, src, importDraft) {
+export function mountV3(host, src, importDraft, version = "V3") {
+  if (!["V3", "V4", "V5"].includes(version)) throw Error("지원하는 분석기 버전을 선택하세요.")
   const controller = new AbortController()
   const { signal } = controller
   const modal = host.closest("dialog")
   const status = document.createElement("p")
   status.setAttribute("role", "status")
-  status.textContent = "V3를 준비하고 있어요…"
+  status.textContent = version + "를 준비하고 있어요…"
   const frame = document.createElement("iframe")
-  frame.title = "Lunaru Style Engine V3"
+  frame.title = "Lunaru Style Engine " + version
   frame.style.cssText = "display:block;width:100%;height:74dvh;border:none;border-radius:12px"
-  frame.src = "/lse/v3.html"
+  frame.src = "/lse/" + version.toLowerCase() + ".html"
   let ready = false
   const close = () => {
     controller.abort()

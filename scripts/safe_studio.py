@@ -40,7 +40,14 @@ def source(file):
     return (ASSETS / file).read_text(encoding="utf-8")
 
 
-def build(tags, mapping, output, danbooru=False, vision=None):
+def build(tags, mapping, output, danbooru=False, vision=None, v5=False):
+    if v5:
+        if vision or not danbooru:
+            raise ValueError("V5 requires Danbooru tags without a museum model")
+        from lse.v5 import SNAPSHOT_SHA256
+
+        if sha256(tags.read_bytes()).hexdigest() != SNAPSHOT_SHA256:
+            raise ValueError("unverified V5 tag snapshot")
     if vision and not danbooru:
         raise ValueError("the v3 vision model requires --danbooru")
     index = registry(tags, artist.HOST if danbooru else safebooru.HOST)
@@ -56,12 +63,37 @@ def build(tags, mapping, output, danbooru=False, vision=None):
         "hash": MODEL_SHA256,
         "weights": MODEL_FILES,
         "runtime": binary(MJS),
-        "wasm": binary(WASM, compress=bool(vision)),
-        "compressed": bool(vision),
+        "wasm": binary(WASM, compress=bool(vision or v5)),
+        "compressed": bool(vision or v5),
         "worker": source("kaloscope-worker.js"),
     }
     if danbooru:
         safe["gpu"] = {"runtime": binary(GPU_MJS), "gzip": binary(GPU_WASM)}
+    if v5:
+        canonical = set(classes) - {None}
+        if len(canonical) < 39000 or "print_guard" in index:
+            raise ValueError(
+                "expected 39,000+ active Danbooru artists without print references"
+            )
+        safe.update(
+            v5=True,
+            artists=len(canonical),
+            vision={"sha256": "visual-300-v1", "dimensions": 300},
+            worker=source("mobile-head.js")
+            + "\n"
+            + source("preprocess.js")
+            + "\n"
+            + safe["worker"],
+            weights={
+                **MODEL_FILES,
+                "mobile": {
+                    "size": 186229571,
+                    "sha256": "0b0cf7a59c78fe9d48cc30f82badce147a5d3a35f8905b976dcc660d9cf6b71c",
+                    "header": "1e75a248f600894491e59cbcf3e2001c0289c9f32694e9c180ae0a2cc360c8bc",
+                },
+            },
+        )
+        del safe["exact"]
     if vision:
         from lse.vision import controls, validate
 
@@ -90,11 +122,23 @@ def build(tags, mapping, output, danbooru=False, vision=None):
     )
     styles = source("style.css") + source("safe.css")
     app = source("safe.js")
-    if vision:
+    controls_html = source("safe-controls.html")
+    if v5:
+        page = page.replace(
+            "Lunaru · 그림체 분석", "Lunaru Vision 5 · 작가 태그 분석"
+        ).replace("<small>3.0</small>", "<small>5.0</small>")
+        styles += "\n" + source("v4.css") + "\n" + source("v5.css")
+        controls_html = (
+            source("v5-controls.html")
+            + '<details id="myArtists">'
+            + source("v4-controls.html").split('<details id="myArtists">')[1]
+        )
+        app += "\n;\n" + source("profiles.js") + "\n;\n" + source("v5.js")
+    if vision or v5:
         styles += "\n" + source("v3.css")
         app += "\n;\n" + source("v3.js")
     page = page.replace("/*THEME*/", styles)
-    page = page.replace("<!--TAG_CONTROLS-->", source("safe-controls.html"))
+    page = page.replace("<!--TAG_CONTROLS-->", controls_html)
     page = page.replace("/*ENGINE*/", source("visual.js") + source("preprocess.js"))
     page = page.replace("/*APP*/", source("app.js")).replace("/*SAFE_APP*/", app)
     page = page.replace(
@@ -111,7 +155,8 @@ def build(tags, mapping, output, danbooru=False, vision=None):
         "tags": len(index["tags"]),
         "indexed_classes": sum(bool(t) for t in classes),
         "classes": len(labels),
-        "exact_posts": len(VERIFIED["posts"]),
+        "exact_posts": 0 if v5 else len(VERIFIED["posts"]),
+        "distinct_artists": len(set(classes) - {None}),
         "snapshot_sha256": sha256(tags.read_bytes()).hexdigest(),
         "bytes": output.stat().st_size,
         "sha256": sha256(output.read_bytes()).hexdigest(),
@@ -124,10 +169,18 @@ if __name__ == "__main__":
         cli.add_argument(arg, type=Path)
     cli.add_argument("--danbooru", action="store_true")
     cli.add_argument("--vision", type=Path, help="v3 vision model JSON for --danbooru")
+    cli.add_argument("--v5", action="store_true")
     args = cli.parse_args()
     print(
         json.dumps(
-            build(args.tags, args.mapping, args.output, args.danbooru, args.vision),
+            build(
+                args.tags,
+                args.mapping,
+                args.output,
+                args.danbooru,
+                args.vision,
+                args.v5,
+            ),
             indent=2,
         )
     )

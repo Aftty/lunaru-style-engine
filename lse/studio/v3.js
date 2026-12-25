@@ -2,7 +2,7 @@
 ;(() => {
   const net = safe.vision
   const solo = safe.standalone === true
-  const brand = solo ? "Vision 4" : "Vision 3"
+  const brand = safe.v5 ? "Vision 5" : solo ? "Vision 4" : "Vision 3"
   const controls = net.controls ? new Float32Array(decodeBinary(net.controls.vectors).buffer) : null
   function negativeMatch(z) {
     let best = -2
@@ -26,21 +26,23 @@
     node.innerHTML = html
     return node
   }
-  $("ranking").prepend(
-    block(
-      "visionBox",
-      `
+  if (!safe.v5) {
+    $("ranking").prepend(
+      block(
+        "visionBox",
+        `
     <div class="row"><h2>Lunaru Vision <em>3</em></h2><small id="visionStatus">기기 내 실행</small></div>
     <p id="visionInfo"></p><div id="visionCandidates"></div>
     <details id="visionRelated" hidden><summary>비슷한 소장품</summary><div id="visionWorks"></div></details>
   `,
-    ),
-  )
-  $("visionInfo").textContent =
-    "이미지를 열면 내장 모델이 미술관 작가 " +
-    net.labels.length +
-    "명의 작품과 비교합니다. 일러스트 작가 후보는 아래에서 별도 모델을 선택하세요."
-  if (!solo) $("ranking").querySelector("#visionBox + .row h2").textContent = "Danbooru 작가 후보"
+      ),
+    )
+    $("visionInfo").textContent =
+      "이미지를 열면 내장 모델이 미술관 작가 " +
+      net.labels.length +
+      "명의 작품과 비교합니다. 일러스트 작가 후보는 아래에서 별도 모델을 선택하세요."
+    if (!solo) $("ranking").querySelector("#visionBox + .row h2").textContent = "Danbooru 작가 후보"
+  }
   $("basis").after(block("views", ""))
   $("views").hidden = true
   $("profile").append(
@@ -386,7 +388,7 @@
   for (const k of ["vFormat", "negative", "extraTerms"]) $(k).oninput = compose
   $("copyDraft").onclick = () => copy($("positive").value)
   $("copyNeg").onclick = () => copy($("negative").value)
-  const key = solo ? "lunaru.vision.4.saved" : "lunaru.vision.3.saved"
+  const key = safe.v5 ? "lunaru.vision.5.saved" : solo ? "lunaru.vision.4.saved" : "lunaru.vision.3.saved"
   function readShelf() {
     try {
       const a = JSON.parse(localStorage.getItem(key) || "[]")
@@ -503,6 +505,7 @@
     }
   }
   globalThis.v3Prepare = (data, pixels, raw, id, pair) => {
+    if (pair && safe.v5) return
     if (pair) return compareTo(data, data.result.visual.low_information ? null : sampleGrid(pixels), raw)
     const result = data.result
     result.tags = descriptors(result.visual)
@@ -520,8 +523,15 @@
         center: [16, 16, 32, 32],
       }).map(([n, args]) => [n, regionStats(small, ...args)]),
     )
-    result.vision = { status: "running" }
     data.small = small
+    if (safe.v5) {
+      // Reuse the measured colour and edge descriptor. No second inference session.
+      data.digest = id
+      data.embedding = data.vector
+      result.vision = { status: "measured", descriptor: "visual-300" }
+      return
+    }
+    result.vision = { status: "running" }
     data.pending = infer(data, small, raw, id)
   }
   globalThis.v3Refresh = (r) => {
@@ -532,7 +542,11 @@
       active = new Set(r.tags)
       picked.clear()
       for (const k of ["negative", "extraTerms", "manualTag"]) $(k).value = ""
-      paintVision(r.vision)
+      if (safe.v5) {
+        $("enrolConsent").checked = false
+        $("enrolStatus").textContent = ""
+        renderProfiles()
+      } else paintVision(r.vision)
       renderTerms()
       renderMix()
       historyList()
@@ -576,7 +590,7 @@
     $("pickArtists").replaceChildren(...[...options].map((tag) => button("+ " + tag, () => add(tag))))
   }
   if (solo) configureV4()
-  document.querySelector(".brand small").textContent = solo ? "4.0" : "3.0"
+  document.querySelector(".brand small").textContent = safe.v5 ? "5.0" : solo ? "4.0" : "3.0"
   $("about").textContent = "Lunaru " + brand + " · " + safe.checked_utc
   if (parent !== window && /^https?:$/.test(location.protocol)) {
     $("sendDraft").hidden = false

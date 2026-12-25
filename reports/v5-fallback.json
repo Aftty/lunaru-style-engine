@@ -1,0 +1,21 @@
+{
+  "chromium": "156.0.8078.79",
+  "simulated_gpu_error": {
+    "provider": "wasm",
+    "precision": "mobile",
+    "fallback": true
+  },
+  "cache_bytes": 186229571,
+  "reloaded": {
+    "provider": "wasm",
+    "precision": "mobile",
+    "fallback": false
+  },
+  "disagreement": {
+    "before": "ranked",
+    "held": "view_disagreement",
+    "candidates": 0
+  },
+  "deleted": true,
+  "rejected_corrupt": true
+}

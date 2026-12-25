@@ -1,71 +1,72 @@
-# Lunaru Vision 4 · Style Engine
+# Lunaru Vision 5 · Kaloscope
 
-[분석기 ZIP 다운로드](https://github.com/Aftty/lunaru-style-engine/releases/download/v4.0.0-alpha.1/Lunaru-Vision-4.zip) · [전체 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/v4.0.0-alpha.1) · [검증 보고서](reports/V4.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [변경 이력](CHANGELOG.md) · [로드맵](ROADMAP.md)
+[모바일 모델 포함 ZIP](https://github.com/Aftty/lunaru-style-engine/releases/download/v5.0.0-beta.1/Lunaru-Vision-5-Mobile.zip) · [GitHub 릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/v5.0.0-beta.1) · [검증 보고서](reports/V5.md) · [모델 카드](MODEL_CARD.md) · [데이터와 권리](DATASET.md) · [변경 이력](CHANGELOG.md) · [로드맵](ROADMAP.md)
 
-**v4.0.0-alpha.1**은 [Safebooru](https://safebooru.donmai.us/)의 작가 태그로 일러스트를 분류하는 기기 내 분석기입니다. 독자 모델을 처음부터 학습했습니다. 미술관 작품, v3 가중치, Kaloscope, 외부 추론 API를 사용하지 않습니다.
+**v5.0.0-beta.1**은 한 장의 일러스트를 기기에서 분석해 **Danbooru 작가 태그 39,027개**에서 후보를 찾습니다. Kaloscope 2.0 사전학습 모델에 단부루 태그·별칭 연결, 후보 표시 기준, 모바일 메모리 최적화를 적용했습니다. LSE에서 추가 학습한 가중치나 미술관 참조 자료를 사용하지 않습니다. 유료 API나 계정이 필요 없습니다.
 
-**자동 분류 범위는 두 작가** `kasuga_(kasuga39)`와 `tyson_tan`입니다. 학습용 15점, 검증용 5점, 테스트용 5점을 확보했습니다. 다른 작가의 그림에도 두 이름 중 하나가 잘못 표시될 수 있습니다. 검색 가능한 39,984개 태그는 검색과 개인 자료 등록, 프롬프트 작성에 쓸 수 있습니다.
+## 처음 사용하기
 
-## 그림 분석하기
+1. **[Lunaru-Vision-5-Mobile.zip](https://github.com/Aftty/lunaru-style-engine/releases/download/v5.0.0-beta.1/Lunaru-Vision-5-Mobile.zip)** 한 파일(약 202 MB)을 받아 압축을 풉니다. PC에서도 같은 파일로 시작할 수 있습니다.
+2. 최신 Chromium에서 **Lunaru-Vision-5.html**을 엽니다. 파일 미리보기 대신 브라우저에서 실행하세요. 직접 열기가 제한되면 아래 로컬 실행 방법을 참조하세요.
+3. **모델 선택**에서 같은 폴더의 **mobile.lse5**를 선택합니다. 다음에도 쓸 경우 선택 전에 **모델 저장 및 자동 열기**를 체크하세요. 모델은 해시 검증과 초기화에 성공한 뒤 해당 브라우저에 저장됩니다. **모델 해제**는 메모리에서 내리고 **저장본 삭제**는 저장한 복사본을 지웁니다.
+4. **이미지 열기**에서 24 MiB, 2천만 화소 이내의 JPEG·PNG·WebP 정지 이미지를 고르세요. 이미지부터 골라도 모델 로드가 끝나면 자동으로 분석합니다. 입력 이미지를 추론 서버로 보내지 않습니다. 링크를 직접 누르면 외부 사이트가 열립니다.
+5. **작가 후보**에서 태그를 복사하거나 일반 등급 게시물을 확인하세요. **프롬프트**에서 원하는 후보를 최대 6개까지 선택하고 가중치를 편집해 PixAI·NovelAI 문구를 만들 수 있습니다. **결과 저장**은 JSON을 내보냅니다.
 
-1. ZIP을 풀고 최신 Chromium에서 **Lunaru-Vision-4.html**을 엽니다. 모델과 ONNX Runtime Web이 들어 있습니다. 브라우저에서 파일을 직접 열 수 없으면 PC에서 압축을 푼 폴더로 이동해 아래 명령을 실행하고 [로컬 스튜디오](http://127.0.0.1:8765/Lunaru-Vision-4.html)를 여세요.
+### 분석 옵션
 
-   ```bash
-   python -m http.server 8765 --bind 127.0.0.1
-   ```
+| 방식 | 실행 | 선택 기준 |
+| --- | --- | --- |
+| 빠르게 · 기본 | 중앙부 1회 | 모바일에서 지연과 연산량을 줄일 때 |
+| 균형 | 중앙부와 전체 2회 | 세로로 길거나 가장자리 정보가 중요한 그림 |
+| 엄격하게 | 균형과 동일 | 두 영역 및 평균 1순위가 모두 같을 때만 표시 |
 
-2. **이미지 열기**에서 JPEG·PNG·WebP 한 장을 선택합니다. 정지 이미지, 24 MiB, 2천만 화소까지 지원합니다. 색감과 선, 명도, 대비를 확인하고 네 영역 또는 3×3 격자의 한 칸을 비교하세요.
-3. **작가 후보**에는 기준을 통과한 순위만 표시합니다. 보류된 그림에도 비슷한 참고 작품이 있을 수 있습니다. **이미지 비교**는 두 작품의 특징 유사도를 계산합니다. 순위 점수와 유사도는 작가나 저작권을 입증할 수 없습니다.
-4. **내 작가 자료**에 권리가 있는 그림과 작가 태그를 등록하면 이후 그림을 작가별 평균 특징과 비교합니다. 같은 파일은 비교에서 제외합니다. 추가 학습 없이 개인 비교 목록만 바뀝니다. 파일 해시, 특징, 태그, 출처·허가 기록을 브라우저에 최대 120점까지 보관합니다. 원본은 보관하지 않습니다.
-5. **프롬프트**에서 측정된 시각 태그와 직접 고른 작가 태그를 최대 6명까지 조합합니다. 가중치는 사용자가 정합니다. PixAI·NovelAI용 문구를 복사하거나 [Lunaru 개발판](integration/README.md)에 전달할 수 있습니다. 저장한 초안에는 파일명, 특징, 태그, 입력 문구가 포함될 수 있습니다. 개인 비교 자료와 초안은 별도로 삭제할 수 있습니다. **결과 저장**으로 JSON을 받습니다.
+후보 수는 1~25개, 최소 점수는 0~1입니다. 기본값은 5개와 0입니다. 1순위가 0.05 미만이면 낮은 점수로 표시합니다. 최소 점수를 높이거나 엄격하게를 선택하면 더 자주 보류합니다. 등록되지 않은 작가도 높은 점수를 받을 수 있습니다. 이 순위로 원작자, 저작권, 그림체 혼합 비율을 확정할 수 없습니다.
 
-브라우저에는 WebAssembly SIMD, Web Crypto, gzip DecompressionStream이 필요합니다. 저장 공간과 브라우저 설정에 따라 기록 유지가 제한될 수 있습니다. 링크를 누르면 해당 사이트로 이동합니다.
+**태그 연결 범위**는 모델 출력 39,261개 중 매핑 39,061개, 별칭 통합 후 고유 작가 태그 39,027개입니다. 200개 미연결 출력도 점수 계산에 남겨 둡니다. 이 중 하나가 1순위면 보류하며 중간 순위는 건너뜁니다. 전체 검색 목록 89,978개와 별칭 7,121개는 더 넓습니다. 검색 결과의 **분류 가능**과 **검색 전용** 표시로 구분할 수 있습니다.
 
-## Python에서 실행하기
+**그림체 분석**에서 대표색과 선, 밝기, 명암을 보고 네 영역과 3×3 선택 칸을 비교합니다. **이미지 비교**와 **내 작가 자료**에는 300차원 시각 특징을 사용합니다. 개인 비교 자료는 권리를 확인한 그림 최대 120점의 해시·특징·태그·출처를 보관합니다. 프롬프트 기록은 파일명·특징·태그·입력 문구를 포함해 최대 30건을 저장합니다. 두 저장소 모두 원본 이미지를 보관하지 않으며 모델을 재학습하지 않습니다. 같은 기기에서 각 메뉴로 삭제할 수 있습니다. V4 개인 기록은 V5와 분리됩니다.
 
-`v4.0-development` 브랜치의 저장소 루트에서 실행합니다. Linux x86-64 CPU 기준으로 확인했습니다.
+### 실행 환경
+
+모델 로드에는 Web Crypto, Web Worker, WASM SIMD 및 gzip DecompressionStream을 지원하는 브라우저가 필요합니다. WebGPU 장치와 버퍼 한도를 검사하고 지원하지 않거나 실행에 실패하면 WASM으로 전환합니다. 기기에서 불안정하면 **WASM만 사용**을 켜고 모델을 다시 여세요. 저장 공간, 비공개 모드, 파일 경로와 브라우저 정책에 따라 자동 저장과 파일 열기가 제한됩니다. 실제 Android와 삼성 인터넷은 아직 검증하지 않았습니다.
+
+PC에서 직접 열 수 없으면 압축을 푼 전용 폴더로 이동해 실행하고 같은 기기에서 [분석기](http://127.0.0.1:8765/Lunaru-Vision-5.html)를 엽니다.
+
+```bash
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+[개발판 연결 방법](integration/README.md)은 별도 Lunaru 사본에서 작품 전달과 프롬프트 적용을 지원합니다. 공개 사이트는 변경하지 않았습니다.
+
+## 모델과 개발 환경
+
+[릴리스](https://github.com/Aftty/lunaru-style-engine/releases/tag/v5.0.0-beta.1)에서 필요한 파일만 받으세요. 별도 모델을 가진 사용자는 작은 **Lunaru-Vision-5.zip**(10.2 MB)만 내려받을 수 있습니다. 압축 파일의 HTML에는 태그와 클래스 매핑, 실행 런타임이 들어 있습니다.
+
+| 모델 | 크기 | 용도 |
+| --- | ---: | --- |
+| mobile.lse5 | 186.23 MB | V5 웹 전용, INT8 분류층을 블록 단위로 읽음 |
+| int8.onnx | 186.23 MB | Python 또는 웹에서 사용하는 단일 ONNX 그래프 |
+| fp16.onnx | 368.22 MB | 저장 시 양자화 오차를 줄인 PC용 대안 |
+
+실행 중 메모리는 파일 크기를 초과합니다. 파일은 릴리스의 SHA256SUMS와 대조하세요. 개발 브랜치는 `v5.0-development`입니다. Linux x86-64에서 아래 환경을 확인했습니다.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchvision==0.23.0
 python -m pip install -c requirements-tested.txt -e '.[test,export,transfer]'
-python -m pytest -q
-```
-
-[vision4.json](https://github.com/Aftty/lunaru-style-engine/releases/download/v4.0.0-alpha.1/vision4.json)을 `data/`에 넣습니다. ONNX와 라벨, 출처, 판정 기준을 한 파일에 담았습니다. 배포 파일은 릴리스의 SHA256SUMS와 대조하세요. 입력 파일명은 실제 경로로 바꾸세요.
-
-```bash
-lse v4 data/vision4.json illustration.png
-python scripts/local_api.py data/vision4.json --port 8765
-# 다른 터미널에서 실행
-curl --data-binary @illustration.png -H 'Content-Type: image/png' http://127.0.0.1:8765/v4/analyze
-```
-
-API는 127.0.0.1에서만 열립니다. 브라우저 Origin을 거절하며 이미지 본문을 받습니다. 스튜디오와 독립적으로 실행합니다. 같은 포트에서 두 서버를 동시에 실행할 수 없습니다.
-
-## 학습과 오프라인 스튜디오 재현
-
-[작품 원장](docs/v4data.json)에 기록한 공개 출처에서 원본을 받고 SHA-256을 확인합니다. 원본이 변경되거나 사라지면 중단합니다. 기존 원본을 사용할 때는 첫 명령에 `--cache 경로`를 붙이세요. 새 출력 경로를 사용합니다.
-
-```bash
-python scripts/v4data.py data/vision4
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
-python scripts/v4.py train data/vision4/manifest.json runs/v4 --epochs 40
-python scripts/check_v4.py runs/v4/vision4.json data/vision4/manifest.json > runs/v4/eval.json
-python scripts/v4_folds.py data/vision4/manifest.json
-```
-
-릴리스의 [safebooru.json](https://github.com/Aftty/lunaru-style-engine/releases/download/v4.0.0-alpha.1/safebooru.json)을 `data/`에 넣고 Node.js와 Chromium을 설치한 환경에서 실행합니다. 웹 테스트의 기본 실행 경로는 `/usr/bin/chromium`입니다. 다른 경로는 환경변수 `CHROMIUM`으로 지정할 수 있습니다.
-
-```bash
 npm --prefix web ci --ignore-scripts
-python scripts/studio_v4.py runs/v4/vision4.json data/safebooru.json runs/v4/Lunaru-Vision-4.html
-node web/v4.test.mjs runs/v4/Lunaru-Vision-4.html data/vision4 runs/v4/eval.json
 ```
 
-## 이용 조건
+릴리스의 `int8.onnx`, `danbooru.json`, `mapping.csv`를 `data/`에 넣고 실제 이미지 경로를 지정하세요. 새 출력 경로를 사용합니다.
 
-자체 소스는 [MIT](LICENSE), 가중치와 참조 벡터는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)입니다. 모델을 배포할 때 [작품별 저작자·변경·이용 조건](docs/V4-CREDITS.md)을 함께 전달하세요. 훈련 이미지는 포함하지 않습니다. 공개 라이선스와 작가 태그를 따로 확인했습니다. 작가의 프로젝트 지지나 개별 AI 학습 동의를 뜻하지 않습니다.
+```bash
+python scripts/v5.py data/int8.onnx data/danbooru.json data/mapping.csv illustration.png --mode balanced --limit 10 --min-score 0.01
+mkdir -p runs/v5
+python scripts/mobile_v5.py data/int8.onnx runs/v5/mobile.lse5
+python scripts/safe_studio.py --danbooru --v5 data/danbooru.json data/mapping.csv runs/v5/Lunaru-Vision-5.html
+```
 
-[이전 v3 사용법](https://github.com/Aftty/lunaru-style-engine/tree/v3.0.0-alpha.1) · [참고 프로젝트 및 라이선스 검토](docs/REFERENCES.md)
+Python의 모드는 `fast`, `balanced`, `strict`입니다. 모델·클래스 순서·태그 원장의 해시를 검증합니다. [실제 평가와 재현 명령](reports/V5.md)에서 사용한 검사 범위와 한계를 확인하세요.
+
+자체 코드의 [MIT 라이선스](LICENSE), Kaloscope 2.0 및 ONNX 변환본의 Apache-2.0 표기와 연구·교육용 안내를 따릅니다. 모델 배포 시 ZIP에 포함한 두 원본 카드와 저작권 고지, Apache-2.0 전문, 변경 내용을 함께 전달하세요. [참고 프로젝트](docs/REFERENCES.md) · [V4 사용법](https://github.com/Aftty/lunaru-style-engine/tree/v4.0.0-alpha.1)

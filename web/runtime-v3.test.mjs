@@ -25,7 +25,7 @@ try {
   // The retry must load the unmodified model through the real WASM path.
   await page.evaluate(() => {
     safe.worker = safe.worker
-      .replace("await probe()", "true")
+      .replace("await probe(data.mobile)", "true")
       .replace(
         "if (data.file) return setup(data)",
         'if (data.gpu) throw Error("test GPU failure"); if (data.file) return setup(data)',
@@ -57,15 +57,21 @@ try {
     current = {
       result: safeResult(visual),
       vector: new Float64Array(300),
+      started: 0,
+      completed: 1,
       logits,
       viewWinners: [viewWinner(logits), viewWinner(changed)],
     }
     // Restrict this unit check to ranking. No user-file event or real inference is simulated.
     globalThis.v3Refresh = undefined
-    $("agreementOnly").checked = false
+    if (safe.v5) {
+      current.result.runtime = runner.mode
+      $("mode").value = "balanced"
+    } else $("agreementOnly").checked = false
     applyScores()
     const before = current.result.status
-    $("agreementOnly").checked = true
+    if (safe.v5) $("mode").value = "strict"
+    else $("agreementOnly").checked = true
     applyScores()
     return { before, held: current.result.reason, candidates: current.result.candidates.length }
   })

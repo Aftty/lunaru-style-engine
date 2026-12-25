@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id)
 const { model, pictures, samples, cma, safe } = JSON.parse($("payload").textContent)
+if (safe?.v5) $("payload").remove()
 const names = {
   "Katsukawa Shunshō": "가쓰카와 슌쇼",
   "Katsushika Hokusai": "가쓰시카 호쿠사이",
@@ -47,6 +48,7 @@ function row(parent, name, value) {
   line.append(el("span", name), el("span", value, "score"))
   parent.append(line)
 }
+let pairUrl
 let current = null,
   tab = "profile",
   list = "works",
@@ -195,6 +197,11 @@ function related(id) {
   if (!grid.children.length) grid.append(el("p", "비교할 다른 작품이 없습니다."))
 }
 function render(data) {
+  if (safe?.v5) {
+    if (current) URL.revokeObjectURL(current.image)
+    if (pairUrl) URL.revokeObjectURL(pairUrl)
+    pairUrl = null
+  }
   current = data
   const v = data.result.visual
   $("intro").hidden = true
@@ -228,6 +235,10 @@ function compare(data) {
   $("pairNote").textContent =
     (data.thumbnail ? "유사도는 원본 특징으로, 아래 수치 차이는 미리보기로 계산했습니다. " : "") +
     "차이는 비교 이미지에서 원본을 뺀 값입니다. 유사도는 −1에서 1 사이이며 1에 가까울수록 특징이 비슷합니다."
+  if (safe?.v5) {
+    if (pairUrl) URL.revokeObjectURL(pairUrl)
+    pairUrl = data.image
+  }
   $("compareArt").src = data.image
   $("compareName").textContent = data.name
   $("similarity").textContent = score === null ? "보류" : score.toFixed(3)
@@ -259,6 +270,7 @@ function validate(buf) {
 }
 async function openPicture(item, pair = false) {
   const seq = ++revision
+  let transientUrl
   $("error").hidden = true
   try {
     let { image, name, index, credit, id } = item
@@ -270,12 +282,14 @@ async function openPicture(item, pair = false) {
         id = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), (x) =>
           x.toString(16).padStart(2, "0"),
         ).join("")
-      image = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result)
-        reader.onerror = () => reject(Error("파일을 읽을 수 없습니다."))
-        reader.readAsDataURL(item)
-      })
+      if (safe?.v5) image = transientUrl = URL.createObjectURL(item)
+      else
+        image = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result)
+          reader.onerror = () => reject(Error("파일을 읽을 수 없습니다."))
+          reader.readAsDataURL(item)
+        })
     }
     // Match Pillow: orient the pixels, but don't remap the embedded ICC profile.
     let im
@@ -321,7 +335,8 @@ async function openPicture(item, pair = false) {
     if (pair && current) compare(data)
     else {
       if (safe && !safe.standalone && data.result.reason === "model_required") {
-        data.tensor = prepareKaloscope(pixels)
+        if (safe.v5) data.file = item
+        else data.tensor = prepareKaloscope(pixels)
         if (danbooru && data.tensor) data.fullTensor = prepareKaloscope(pixels, true)
       }
       render(data)
@@ -332,6 +347,9 @@ async function openPicture(item, pair = false) {
     $("error").textContent = error instanceof DOMException ? "이미지를 읽을 수 없습니다." : error.message
     $("error").hidden = false
     $("error").scrollIntoView({ block: "nearest" })
+  } finally {
+    if (transientUrl && current?.image !== transientUrl && pairUrl !== transientUrl)
+      URL.revokeObjectURL(transientUrl)
   }
 }
 for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => showTab(b.dataset.tab)

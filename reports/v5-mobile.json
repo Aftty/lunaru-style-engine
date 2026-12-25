@@ -1,0 +1,134 @@
+{
+  "mobile_sha256": "0b0cf7a59c78fe9d48cc30f82badce147a5d3a35f8905b976dcc660d9cf6b71c",
+  "reference_sha256": "9fbc1f83e503000e0da4430a2ef67729721bd705984c5dac7f529b94dce0eb91",
+  "images": [
+    "415def43bec647cb06db7ea04dbcaf8f409af72b620530ff6612f53d5444e716",
+    "275c758cf9f04399daf4c53ce9efdcae9df2be4155ee6b1f12b99d4c3d1fc769",
+    "4487751e6ce0debe4921dad6f25653d3386a9968bb9be4e75644d21963483176",
+    "5cc25f84a656d6bbbdfb8b814f390053543bae24925e4f6d02aff1b47c59acd6",
+    "1aac817eab4439031455f67dd54db2f93b648b96c3318c80cec6f380c947cd4d"
+  ],
+  "views": [
+    "center",
+    "full"
+  ],
+  "shape": [
+    10,
+    39261
+  ],
+  "onnxruntime_cpu": "1.32.0",
+  "max_abs_logit_error": 3.814697265625e-06,
+  "mean_abs_logit_error": 4.1197705513695837e-07,
+  "identical_order": {
+    "1": 10,
+    "5": 10,
+    "25": 10
+  },
+  "node_wasm_first_image_center": [
+    {
+      "int8": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 1271300,
+        "top1": 22934,
+        "load_ms": 2694.507835,
+        "first_infer_ms": 1764.7430100000006
+      },
+      "mobile": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 787368,
+        "top1": 22934,
+        "load_ms": 1144.480078,
+        "first_infer_ms": 2086.256841
+      }
+    },
+    {
+      "int8": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 1265072,
+        "top1": 22934,
+        "load_ms": 1718.998347,
+        "first_infer_ms": 1917.64382
+      },
+      "mobile": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 787352,
+        "top1": 22934,
+        "load_ms": 1151.401098,
+        "first_infer_ms": 1678.1143530000002
+      }
+    },
+    {
+      "int8": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 1263828,
+        "top1": 22934,
+        "load_ms": 1766.89835,
+        "first_infer_ms": 2279.20872
+      },
+      "mobile": {
+        "onnxruntime_web": "1.23.2",
+        "threads": 1,
+        "node": "v24.22.3",
+        "process_max_rss_kib": 787372,
+        "top1": 22934,
+        "load_ms": 903.912804,
+        "first_infer_ms": 1994.42414
+      }
+    }
+  ],
+  "node": "v24.22.3",
+  "head_ms": [
+    [
+      105.01271500000001,
+      99.23789700000003,
+      92.56123300000002,
+      87.78269899999998,
+      90.5141020000001,
+      95.10647600000004,
+      101.01099699999997,
+      92.61454399999991,
+      92.33169799999996,
+      95.68242299999997
+    ],
+    [
+      126.86357700000002,
+      108.02320200000003,
+      93.53011200000003,
+      110.23866799999996,
+      103.34902299999999,
+      95.52237500000001,
+      90.69796900000006,
+      85.86476700000003,
+      95.28027300000008,
+      93.14546500000006
+    ],
+    [
+      102.073958,
+      99.22078300000004,
+      92.33246699999995,
+      103.62515900000005,
+      82.52061900000001,
+      92.53014499999995,
+      92.92176599999993,
+      148.659129,
+      106.71365999999989,
+      86.44994900000006
+    ]
+  ],
+  "invalid_inputs_rejected": true,
+  "changed_byte_rejected_at": [
+    0,
+    4096,
+    186229570
+  ]
+}

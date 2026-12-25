@@ -1,0 +1,35 @@
+<section id="safeModel">
+  <div class="row">
+    <div><small>KALOSCOPE 2.0</small><h3>작가 태그 <strong id="coverage"></strong>개</h3></div>
+    <button id="chooseModel" type="button">모델 선택</button>
+    <input id="weights" type="file" hidden>
+  </div>
+  <p id="modelState" role="status"></p>
+  <div id="setup">
+    <a href="https://github.com/Aftty/lunaru-style-engine/releases/download/v5.0.0-beta.1/mobile.lse5" rel="noopener noreferrer" target="_blank">모바일 모델 받기 ↗</a> · 186 MB
+    <div class="options">
+      <label><input id="rememberModel" type="checkbox"> 모델 저장 및 자동 열기</label>
+      <label><input id="forceWasm" type="checkbox"> WASM만 사용</label>
+    </div>
+  </div>
+  <div class="row"><p id="cacheStatus" role="status"></p><button type="button" id="forgetModel" hidden>저장본 삭제</button></div>
+</section>
+<div id="tuning">
+  <label>분석 방식<select id="mode">
+    <option value="fast">빠르게</option>
+    <option value="balanced">균형</option>
+    <option value="strict">엄격하게</option>
+  </select></label>
+  <label>후보 수<select id="topk"></select></label>
+  <label>최소 점수<input id="cutoff" type="number" inputmode="decimal" value="0" min="0" max="1" step="0.01"></label>
+</div>
+<p id="modeInfo"></p>
+<div id="rankActions" hidden>
+  <button type="button" id="copyAll">태그 전체 복사</button>
+  <button type="button" id="editTags">프롬프트 편집 ↗</button>
+</div>
+<section id="safeTags">
+  <label for="tagQuery" id="tagLabel">Danbooru 작가 태그·별칭 검색</label>
+  <input type="search" placeholder="작가 태그 입력" id="tagQuery" maxlength="255" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div id="tagList"></div><p id="tagCount"></p>
+</section>

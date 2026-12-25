@@ -1,0 +1,53 @@
+[
+  {
+    "chromium": "156.0.8078.79",
+    "status": "ranked",
+    "top": "kasuga_(kasuga39)",
+    "ms": 2002,
+    "runtime": {
+      "provider": "wasm",
+      "precision": "mobile",
+      "fallback": false
+    },
+    "initialization_ms": 1869,
+    "highest_renderer_hwm_kib": [
+      209640,
+      606040,
+      587328
+    ]
+  },
+  {
+    "chromium": "156.0.8078.79",
+    "status": "ranked",
+    "top": "kasuga_(kasuga39)",
+    "ms": 1753,
+    "runtime": {
+      "provider": "wasm",
+      "precision": "int8",
+      "fallback": false
+    },
+    "initialization_ms": 1249,
+    "highest_renderer_hwm_kib": [
+      209700,
+      894032,
+      1180424
+    ]
+  },
+  {
+    "chromium": "156.0.8078.79",
+    "status": "ranked",
+    "top": "kasuga_(kasuga39)",
+    "ms": 1679,
+    "runtime": {
+      "provider": "wasm",
+      "precision": "fp16",
+      "fallback": false
+    },
+    "initialization_ms": 2921,
+    "highest_renderer_hwm_kib": [
+      210644,
+      2870720,
+      2904876
+    ]
+  }
+]
