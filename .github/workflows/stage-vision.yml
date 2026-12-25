@@ -1,0 +1,51 @@
+name: Verify and stage Lunaru Vision 5 beta
+on:
+  push:
+    branches: [release/vision-v5-beta1]
+    paths: ['.github/workflows/stage-vision.yml', '.github/v5/**']
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'Aftty/lunaru-style-engine'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/v5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch the two published Kaloscope storage variants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          gh release download v3.0.0-alpha.1 --pattern int8.onnx --pattern fp16.onnx
+          grep -E '  (int8|fp16)\.onnx$' SHA256SUMS | sha256sum -c -
+      - name: Build and verify the streamed model and full mobile archive
+        run: |
+          python3 -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --only-binary=:all: numpy==2.3.5 onnx==1.19.1 protobuf==6.33.5
+          python ../../scripts/mobile_v5.py int8.onnx mobile.lse5
+          python ../../scripts/package_v5.py .
+          sha256sum -c SHA256SUMS
+          unzip -t Lunaru-Vision-5.zip
+          unzip -t Lunaru-Vision-5-Mobile.zip
+      - name: Stage on the draft and compare every downloaded attachment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Aftty/lunaru-style-engine
+        run: |
+          tag=v5.0.0-beta.1
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" Lunaru-Vision-5-Mobile.zip Lunaru-Vision-5.zip mobile.lse5 int8.onnx fp16.onnx danbooru.json mapping.csv Apache-2.0.txt NOTICE.md SHA256SUMS
+          gh release download "$tag" --dir verify
+          cd verify
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum -c ../SHA256SUMS
